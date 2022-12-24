@@ -2,8 +2,8 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.0
- * Description: Trang trí Tết Việt Nam bằng câu đố, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
+ * Version: 1.0.1
+ * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
  * Text Domain: devvn-tet-holiday
@@ -35,6 +35,12 @@ function devvn_tet_holiday_imgs($img = 'style_1', $value = ''){
             'right' => DEVVN_TET_HOLIDAY_URL . 'images/right-3.png',
             'left_w' => 266,
             'right_w' => 181,
+        ),
+        'style_4' => array(
+            'left' => DEVVN_TET_HOLIDAY_URL . 'images/left-4.png',
+            'right' => DEVVN_TET_HOLIDAY_URL . 'images/right-4.png',
+            'left_w' => 148,
+            'right_w' => 148,
         ),
         'bottom_1' => array(
             'url' => DEVVN_TET_HOLIDAY_URL . 'images/bottom-1.png',
@@ -79,6 +85,23 @@ function devvn_tet_holiday(){
     $enable_firework = intval(devvn_get_tet_holiday_options('enable_firework'));
     $enable_hoamaidao = esc_attr(devvn_get_tet_holiday_options('enable_hoamaidao'));
     $enable_audio = intval(devvn_get_tet_holiday_options('enable_audio'));
+
+    if($style != 'custom') {
+        $left_url = devvn_tet_holiday_imgs($style, 'left');
+        $right_url = devvn_tet_holiday_imgs($style, 'right');
+    }else{
+        $left_banner = devvn_get_tet_holiday_options('left_banner');
+        $right_banner = devvn_get_tet_holiday_options('right_banner');
+
+        $left_url = wp_get_attachment_image_url($left_banner, 'full');
+        $right_url = wp_get_attachment_image_url($right_banner, 'full');
+
+        $left_width = wp_get_attachment_metadata($left_banner);
+        $left_width = ($left_width && !is_wp_error($left_width) && is_array($left_width) && $left_width['width']) ? $left_width['width'] : '';
+
+        $right_width = wp_get_attachment_metadata($right_banner);
+        $right_width = ($right_width && !is_wp_error($right_width) && is_array($right_width) && $right_width['width']) ? $right_width['width'] : '';
+    }
     ?>
     <style type="text/css">
         .tet_left img, .tet_right img {
@@ -126,8 +149,8 @@ function devvn_tet_holiday(){
             }
         }
     </style>
-    <div class="tet_left"><img src="<?php echo esc_url(devvn_tet_holiday_imgs($style, 'left'));?>" alt=""/></div>
-    <div class="tet_right"><img src="<?php echo esc_url(devvn_tet_holiday_imgs($style, 'right'));?>" alt=""/></div>
+    <?php if($left_url):?><div class="tet_left"><img src="<?php echo esc_url($left_url);?>" alt=""/></div><?php endif;?>
+    <?php if($right_url):?><div class="tet_right"><img src="<?php echo esc_url($right_url);?>" alt=""/></div><?php endif;?>
     <?php if($bottom_style != 'none'):?>
         <div class="tet_bottom">
             <?php if(!$bottom_full):?>
@@ -137,7 +160,7 @@ function devvn_tet_holiday(){
     <?php endif;?>
     <?php if($enable_firework == 1):?>
     <script type="text/javascript">
-        var boddie,bits=90,speed=<?php echo intval(devvn_get_tet_holiday_options('firework_speed'));?>,bangs=8,colours=new Array("#03f","#f03","#fff","#f7efa1","#0cf","#f93","#f0c","#fff"),bangheight=new Array,intensity=new Array,colour=new Array,Xpos=new Array,Ypos=new Array,dX=new Array,dY=new Array,stars=new Array,decay=new Array,swide=800,shigh=600;function write_fire(e){var t;for(stars[e+"r"]=createDiv("|",12),boddie.appendChild(stars[e+"r"]),t=bits*e;t<bits+bits*e;t++)stars[t]=createDiv("*",13),boddie.appendChild(stars[t])}function createDiv(e,t){var o=document.createElement("div");return o.style.font=t+"px monospace",o.style.position="absolute",o.style.backgroundColor="transparent",o.appendChild(document.createTextNode(e)),o}function launch(e){colour[e]=Math.floor(Math.random()*colours.length),Xpos[e+"r"]=.5*swide,Ypos[e+"r"]=shigh-5,bangheight[e]=Math.round((.5+Math.random())*shigh*.4),dX[e+"r"]=(Math.random()-.5)*swide/bangheight[e],1.25<dX[e+"r"]?stars[e+"r"].firstChild.nodeValue="/":dX[e+"r"]<-1.25?stars[e+"r"].firstChild.nodeValue="\\":stars[e+"r"].firstChild.nodeValue="|",stars[e+"r"].style.color=colours[colour[e]]}function bang(e){for(var t,o=0,n=bits*e;n<bits+bits*e;n++)(t=stars[n].style).left=Xpos[n]+"px",t.top=Ypos[n]+"px",decay[n]?decay[n]--:o++,15==decay[n]?t.fontSize="10px":7==decay[n]?t.fontSize="2px":1==decay[n]&&(t.visibility="hidden"),Xpos[n]+=dX[n],Ypos[n]+=dY[n]+=1.25/intensity[e];o!=bits&&setTimeout("bang("+e+")",speed)}function stepthrough(e){var t,o,n,i=Xpos[e+"r"],d=Ypos[e+"r"];if(Xpos[e+"r"]+=dX[e+"r"],Ypos[e+"r"]-=4,Ypos[e+"r"]<bangheight[e]){for(o=Math.floor(3*Math.random()*colours.length),intensity[e]=5+4*Math.random(),t=e*bits;t<bits+bits*e;t++)Xpos[t]=Xpos[e+"r"],Ypos[t]=Ypos[e+"r"],dY[t]=(Math.random()-.5)*intensity[e],dX[t]=(Math.random()-.5)*(intensity[e]-Math.abs(dY[t]))*1.25,decay[t]=25+Math.floor(25*Math.random()),n=stars[t],o<colours.length?n.style.color=colours[t%2?colour[e]:o]:o<2*colours.length?n.style.color=colours[colour[e]]:n.style.color=colours[t%colours.length],n.style.fontSize="20px",n.style.visibility="visible";bang(e),launch(e)}stars[e+"r"].style.left=i+"px",stars[e+"r"].style.top=d+"px"}function set_width(){var e=999999,t=999999;document.documentElement&&document.documentElement.clientWidth&&(0<document.documentElement.clientWidth&&(e=document.documentElement.clientWidth),0<document.documentElement.clientHeight&&(t=document.documentElement.clientHeight)),void 0!==self.innerWidth&&self.innerWidth&&(0<self.innerWidth&&self.innerWidth<e&&(e=self.innerWidth),0<self.innerHeight&&self.innerHeight<t&&(t=self.innerHeight)),document.body.clientWidth&&(0<document.body.clientWidth&&document.body.clientWidth<e&&(e=document.body.clientWidth),0<document.body.clientHeight&&document.body.clientHeight<t&&(t=document.body.clientHeight)),999999!=e&&999999!=t||(e=800,t=600),swide=e,shigh=t}window.onload=function(){var e;if(document.getElementById)for((boddie=document.createElement("div")).style.position="fixed",boddie.style.bottom="0px",boddie.style.top="0px",boddie.style.overflow="visible",boddie.classList.add("tet_firework"),boddie.style.width="0",boddie.style.height="0",boddie.style.backgroundColor="transparent",boddie.style.pointerEvents="none",document.body.appendChild(boddie),set_width(),e=0;e<bangs;e++)write_fire(e),launch(e),setInterval("stepthrough("+e+")",speed)},window.onresize=set_width;
+        var boddie,bits=90,speed=<?php echo intval(devvn_get_tet_holiday_options('firework_speed'));?>,bangs=<?php echo intval(devvn_get_tet_holiday_options('firework_number'));?>,colours=new Array("#03f","#f03","#fff","#f7efa1","#0cf","#f93","#f0c","#fff"),bangheight=new Array,intensity=new Array,colour=new Array,Xpos=new Array,Ypos=new Array,dX=new Array,dY=new Array,stars=new Array,decay=new Array,swide=800,shigh=600;function write_fire(e){var t;for(stars[e+"r"]=createDiv("|",12),boddie.appendChild(stars[e+"r"]),t=bits*e;t<bits+bits*e;t++)stars[t]=createDiv("*",13),boddie.appendChild(stars[t])}function createDiv(e,t){var o=document.createElement("div");return o.style.font=t+"px monospace",o.style.position="absolute",o.style.backgroundColor="transparent",o.appendChild(document.createTextNode(e)),o}function launch(e){colour[e]=Math.floor(Math.random()*colours.length),Xpos[e+"r"]=.5*swide,Ypos[e+"r"]=shigh-5,bangheight[e]=Math.round((.5+Math.random())*shigh*.4),dX[e+"r"]=(Math.random()-.5)*swide/bangheight[e],1.25<dX[e+"r"]?stars[e+"r"].firstChild.nodeValue="/":dX[e+"r"]<-1.25?stars[e+"r"].firstChild.nodeValue="\\":stars[e+"r"].firstChild.nodeValue="|",stars[e+"r"].style.color=colours[colour[e]]}function bang(e){for(var t,o=0,n=bits*e;n<bits+bits*e;n++)(t=stars[n].style).left=Xpos[n]+"px",t.top=Ypos[n]+"px",decay[n]?decay[n]--:o++,15==decay[n]?t.fontSize="10px":7==decay[n]?t.fontSize="2px":1==decay[n]&&(t.visibility="hidden"),Xpos[n]+=dX[n],Ypos[n]+=dY[n]+=1.25/intensity[e];o!=bits&&setTimeout("bang("+e+")",speed)}function stepthrough(e){var t,o,n,i=Xpos[e+"r"],d=Ypos[e+"r"];if(Xpos[e+"r"]+=dX[e+"r"],Ypos[e+"r"]-=4,Ypos[e+"r"]<bangheight[e]){for(o=Math.floor(3*Math.random()*colours.length),intensity[e]=5+4*Math.random(),t=e*bits;t<bits+bits*e;t++)Xpos[t]=Xpos[e+"r"],Ypos[t]=Ypos[e+"r"],dY[t]=(Math.random()-.5)*intensity[e],dX[t]=(Math.random()-.5)*(intensity[e]-Math.abs(dY[t]))*1.25,decay[t]=25+Math.floor(25*Math.random()),n=stars[t],o<colours.length?n.style.color=colours[t%2?colour[e]:o]:o<2*colours.length?n.style.color=colours[colour[e]]:n.style.color=colours[t%colours.length],n.style.fontSize="20px",n.style.visibility="visible";bang(e),launch(e)}stars[e+"r"].style.left=i+"px",stars[e+"r"].style.top=d+"px"}function set_width(){var e=999999,t=999999;document.documentElement&&document.documentElement.clientWidth&&(0<document.documentElement.clientWidth&&(e=document.documentElement.clientWidth),0<document.documentElement.clientHeight&&(t=document.documentElement.clientHeight)),void 0!==self.innerWidth&&self.innerWidth&&(0<self.innerWidth&&self.innerWidth<e&&(e=self.innerWidth),0<self.innerHeight&&self.innerHeight<t&&(t=self.innerHeight)),document.body.clientWidth&&(0<document.body.clientWidth&&document.body.clientWidth<e&&(e=document.body.clientWidth),0<document.body.clientHeight&&document.body.clientHeight<t&&(t=document.body.clientHeight)),999999!=e&&999999!=t||(e=800,t=600),swide=e,shigh=t}window.onload=function(){var e;if(document.getElementById)for((boddie=document.createElement("div")).style.position="fixed",boddie.style.bottom="0px",boddie.style.top="0px",boddie.style.overflow="visible",boddie.classList.add("tet_firework"),boddie.style.width="0",boddie.style.height="0",boddie.style.backgroundColor="transparent",boddie.style.pointerEvents="none",document.body.appendChild(boddie),set_width(),e=0;e<bangs;e++)write_fire(e),launch(e),setInterval("stepthrough("+e+")",speed)},window.onresize=set_width;
     </script>
     <?php if($enable_audio):?>
         <iframe src="<?php echo DEVVN_TET_HOLIDAY_URL;?>images/phao-hoa.mp3" allow="autoplay" style="display:none" id="iframeAudio"></iframe>
@@ -265,10 +288,14 @@ function devvn_tet_holiday_settings_page(){
     $bottom_style = esc_attr(devvn_get_tet_holiday_options('bottom_style'));
     $enable_firework = intval(devvn_get_tet_holiday_options('enable_firework'));
     $firework_speed = intval(devvn_get_tet_holiday_options('firework_speed'));
+    $firework_number = intval(devvn_get_tet_holiday_options('firework_number'));
     $enable_hoamaidao = esc_attr(devvn_get_tet_holiday_options('enable_hoamaidao'));
     $number_tet_mobile = intval(devvn_get_tet_holiday_options('number_tet_mobile'));
     $number_tet_pc = intval(devvn_get_tet_holiday_options('number_tet_pc'));
     $enable_audio = intval(devvn_get_tet_holiday_options('enable_audio'));
+    wp_enqueue_media();
+    $left_banner = intval(devvn_get_tet_holiday_options('left_banner'));
+    $right_banner = intval(devvn_get_tet_holiday_options('right_banner'));
     ?>
     <style>
         .tet_style_radio input {
@@ -309,11 +336,55 @@ function devvn_tet_holiday_settings_page(){
             line-height: 80px;
             box-shadow: 0 0 0 3px #ddd;
         }
+        .tet_style_radio_banner label span {
+            height: 200px;
+            line-height: 200px;
+        }
         .tet_style_radio input:checked ~ span {
             box-shadow: 0 0 0 3px #cb0000;
         }
         tr.tet_border_top {
             border-top: 1px solid #ddd;
+        }
+        .tet-upload-image {
+            width: 100%;
+            max-width: 125px;
+        }
+        .tet-upload-image img{
+            max-width: 100%;
+            height: auto;
+        }
+        .view-has-value {
+            display: none;
+            position: relative;
+        }
+
+        .has-image .view-has-value {
+            display: inline-block;
+        }
+
+        .hidden-has-value {
+            display: block;
+        }
+
+        .has-image .hidden-has-value {
+            display: none;
+        }
+
+        a.svl-delete-image {
+            position: absolute;
+            top: 0;
+            right: -25px;
+            color: #fff;
+            background: #000;
+            display: block;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            text-decoration: none;
+        }
+        .tet_hide{
+            display: none !important;
         }
     </style>
     <div class="wrap">
@@ -328,7 +399,7 @@ function devvn_tet_holiday_settings_page(){
                 <tr>
                     <th scope="row"><label><?php _e('Chọn kiểu', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <div class="tet_style_radio">
+                        <div class="tet_style_radio tet_style_radio_banner">
                             <label>
                                 <input type="radio" name="tet_options[style]" value="style_1" <?php checked('style_1', $style, true);?>>
                                 <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/style-1.jpg';?>" alt="">
@@ -341,7 +412,45 @@ function devvn_tet_holiday_settings_page(){
                                 <input type="radio" name="tet_options[style]" value="style_3" <?php checked('style_3', $style, true);?>>
                                 <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/style-3.png';?>" alt="">
                             </label>
+                            <label>
+                                <input type="radio" name="tet_options[style]" value="style_4" <?php checked('style_4', $style, true);?>>
+                                <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/style-4.jpg';?>" alt="">
+                            </label>
+                            <label>
+                                <input type="radio" name="tet_options[style]" value="custom" <?php checked('custom', $style, true);?>>
+                                <span>Tuỳ chỉnh</span>
+                            </label>
                         </div>
+                    </td>
+                </tr>
+                <tr class="tet_style_custom <?php echo ($style == 'custom') ? '' : 'tet_hide';?>">
+                    <th scope="row"><label><?php _e('Hình ảnh 2 bên', 'devvn-tet-holiday')?></label></th>
+                    <td>
+                        <table>
+                            <tr>
+                                <td>
+                                    <div class="tet-upload-image <?php if($left_banner):?>has-image<?php endif;?>">
+                                        <div class="view-has-value">
+                                            <input type="hidden" class="clone_delete" name="tet_options[left_banner]" id="maps_marker_icon" value="<?php echo $left_banner;?>"/>
+                                            <img src="<?php echo wp_get_attachment_image_url($left_banner,'full')?>" class="image_view pins_img"/>
+                                            <a href="#" class="svl-delete-image">x</a>
+                                        </div>
+                                        <div class="hidden-has-value"><input type="button" class="tet-upload button" value="<?php _e( 'Chọn ảnh bên trái', 'devvn-tet-holiday' )?>" /></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="tet-upload-image <?php if($right_banner):?>has-image<?php endif;?>">
+                                        <div class="view-has-value">
+                                            <input type="hidden" class="clone_delete" name="tet_options[right_banner]" id="maps_marker_icon" value="<?php echo $right_banner;?>"/>
+                                            <img src="<?php echo wp_get_attachment_image_url($right_banner,'full')?>" class="image_view pins_img"/>
+                                            <a href="#" class="svl-delete-image">x</a>
+                                        </div>
+                                        <div class="hidden-has-value"><input type="button" class="tet-upload button" value="<?php _e( 'Chọn ảnh bên phải', 'devvn-tet-holiday' )?>" /></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+
                     </td>
                 </tr>
                 <tr>
@@ -375,6 +484,13 @@ function devvn_tet_holiday_settings_page(){
                     <td>
                         <input type="number" min="1" value="<?php echo $firework_speed;?>" name="tet_options[firework_speed]" />
                         <br><small>Số càng nhỏ thì bắn càng nhanh. Mặc định là 30</small>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label><?php _e('Số pháo hoa bắn cùng lúc', 'devvn-tet-holiday')?></label></th>
+                    <td>
+                        <input type="number" min="1" value="<?php echo $firework_number;?>" name="tet_options[firework_number]" />
+                        <br><small>Mặc định là 5</small>
                     </td>
                 </tr>
                 <tr>
@@ -428,6 +544,58 @@ function devvn_tet_holiday_settings_page(){
             <?php submit_button();?>
         </form>
     </div>
+    <script type="text/javascript">
+        (function ($){
+            $(document).ready(function (){
+               $('input[name="tet_options[style]"]').on('change', function (){
+                   let thisVal = $('input[name="tet_options[style]"]:checked').val();
+                   if(thisVal == 'custom'){
+                       $('.tet_style_custom').removeClass('tet_hide');
+                   }else{
+                       $('.tet_style_custom').addClass('tet_hide');
+                   }
+               });
+               
+                //image upload
+                $('body').on('click','.tet-upload',function(e){
+                    // Prevents the default action from occuring.
+                    e.preventDefault();
+                    var thisUpload = $(this).parents('.tet-upload-image');
+                    // Sets up the media library frame
+                    meta_image_frame = wp.media.frames.meta_image_frame = wp.media({
+                        title: 'Upload Image',
+                        button: { text:  'Upload Image' },
+                        library: { type: 'image' },
+                        multiple: false
+                    });
+                    // Runs when an image is selected.
+                    meta_image_frame.on('select', function(){
+                        // Grabs the attachment selection and creates a JSON representation of the model.
+                        var media_attachment = meta_image_frame.state().get('selection').first().toJSON();
+                        // Sends the attachment URL to our custom image input field.
+
+                        if ( media_attachment.id ) {
+                            var attachment_image = media_attachment.sizes && media_attachment.sizes.thumbnail ? media_attachment.sizes.thumbnail.url : media_attachment.url;
+
+                            thisUpload.addClass('has-image');
+                            thisUpload.find('input[type="hidden"]').val(media_attachment.id);
+                            thisUpload.find('img.image_view').attr('src',media_attachment.url);
+                        }
+                    });
+                    // Opens the media library frame.
+                    meta_image_frame.open();
+                });
+
+
+                $('body').on('click','.svl-delete-image',function(){
+                    var parentDiv = $(this).parents('.tet-upload-image');
+                    parentDiv.removeClass('has-image');
+                    parentDiv.find('input[type="hidden"]').val('');
+                    return false;
+                });
+            });
+        })(jQuery);
+    </script>
     <?php
 }
 
@@ -436,11 +604,14 @@ function devvn_get_tet_holiday_options($name = ''){
     $options = wp_parse_args(get_option('tet_options'),array(
         'zindex' => 99,
         'style' => 'style_1',
+        'left_banner' => '',
+        'right_banner' => '',
         'container_width' => 1140,
         'show_mobile' => 0,
         'bottom_style' => 'bottom_2',
         'enable_firework' => 1,
         'firework_speed' => 30,
+        'firework_number' => 5,
         'enable_hoamaidao' => 'dao',
         'number_tet_mobile' => 10,
         'number_tet_pc' => 20,
