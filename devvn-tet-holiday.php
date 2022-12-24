@@ -2,7 +2,7 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.1
+ * Version: 1.0.2
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
@@ -184,7 +184,18 @@ function devvn_tet_holiday(){
         if (matchMedia('only screen and (max-width: 767px)').matches) {
             no = <?php echo intval(devvn_get_tet_holiday_options('number_tet_mobile'));?>
         }
+        let hoaArgs = [
+            [
+                '<?php echo esc_url(devvn_tet_holiday_imgs('dao', 'url'));?>',
+                <?php echo intval(devvn_tet_holiday_imgs('dao', 'w'))?>
+            ],
+            [
+                '<?php echo esc_url(devvn_tet_holiday_imgs('mai', 'url'));?>',
+                <?php echo intval(devvn_tet_holiday_imgs('mai', 'w'))?>
+            ],
+        ];
         let img_url = '<?php echo esc_url(devvn_tet_holiday_imgs($enable_hoamaidao, 'url'));?>';
+        let imgW = <?php echo intval(devvn_tet_holiday_imgs($enable_hoamaidao, 'w'))?>;
         var hidesnowtime = 0;
         var color_snow  = '#fff';
         var snowdistance = 'windowheight'; // windowheight or pageheight;
@@ -219,7 +230,12 @@ function devvn_tet_holiday(){
             stx[i] = 0.02 + Math.random() / 10;
             sty[i] = 0.7 + Math.random();
             if (ie4up || ns6up) {
-                document.write('<div id="dot'+i+'" style="POSITION:fixed;Z-INDEX:'+(<?php echo intval(devvn_get_tet_holiday_options('zindex'));?>+i)+';VISIBILITY:visible;TOP:15px;LEFT:15px;pointer-events: none;width:<?php echo intval(devvn_tet_holiday_imgs($enable_hoamaidao, 'w'))?>px"><span style="font-size:18px;color:'+color_snow+'"><img src="'+img_url+'" alt=""></span></div>');
+                <?php if($enable_hoamaidao == 'both'):?>
+                let hoaRandom = Math.floor(Math.random() * hoaArgs.length);
+                img_url = hoaArgs[hoaRandom][0];
+                imgW = hoaArgs[hoaRandom][1];
+                <?php endif;?>
+                document.write('<div id="dot'+i+'" style="POSITION:fixed;Z-INDEX:'+(<?php echo intval(devvn_get_tet_holiday_options('zindex'));?>+i)+';VISIBILITY:visible;TOP:15px;LEFT:15px;pointer-events: none;width:'+imgW+'px"><span style="font-size:18px;color:'+color_snow+'"><img src="'+img_url+'" alt=""></span></div>');
             }
         }
 
@@ -507,6 +523,7 @@ function devvn_tet_holiday_settings_page(){
                         <label style="margin-right: 20px;"><input type="radio" value="none" name="tet_options[enable_hoamaidao]" <?php checked('none', $enable_hoamaidao, true);?>/> Tắt</label>
                         <label style="margin-right: 20px;"><input type="radio" value="dao" name="tet_options[enable_hoamaidao]" <?php checked('dao', $enable_hoamaidao, true);?>/> Hoa Đào <img width="15" src="<?php echo esc_url(devvn_tet_holiday_imgs('dao', 'url'));?>" alt=""> </label>
                         <label style="margin-right: 20px;"><input type="radio" value="mai" name="tet_options[enable_hoamaidao]" <?php checked('mai', $enable_hoamaidao, true);?>/> Hoa Mai <img width="15" src="<?php echo esc_url(devvn_tet_holiday_imgs('mai', 'url'));?>" alt=""></label>
+                        <label style="margin-right: 20px;"><input type="radio" value="both" name="tet_options[enable_hoamaidao]" <?php checked('both', $enable_hoamaidao, true);?>/> Cả hoa đào <img width="15" src="<?php echo esc_url(devvn_tet_holiday_imgs('dao', 'url'));?>" alt="">  và hoa mai <img width="15" src="<?php echo esc_url(devvn_tet_holiday_imgs('mai', 'url'));?>" alt=""></label>
                     </td>
                 </tr>
                 <tr>
