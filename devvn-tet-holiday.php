@@ -2,7 +2,7 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.2
+ * Version: 1.0.3
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
@@ -16,7 +16,7 @@ if ( !defined( 'DEVVN_TET_HOLIDAY_BASENAME' ) )
 if (!defined('DEVVN_TET_HOLIDAY_URL'))
     define('DEVVN_TET_HOLIDAY_URL', plugin_dir_url(__FILE__));
 
-function devvn_tet_holiday_imgs($img = 'style_1', $value = ''){
+function devvn_tet_holiday_imgs($img = 'style_5', $value = ''){
     $images = apply_filters('devvn_tet_holiday_imgs', array(
         'style_1' => array(
             'left' => DEVVN_TET_HOLIDAY_URL . 'images/left-1.png',
@@ -39,6 +39,12 @@ function devvn_tet_holiday_imgs($img = 'style_1', $value = ''){
         'style_4' => array(
             'left' => DEVVN_TET_HOLIDAY_URL . 'images/left-4.png',
             'right' => DEVVN_TET_HOLIDAY_URL . 'images/right-4.png',
+            'left_w' => 148,
+            'right_w' => 148,
+        ),
+        'style_5' => array(
+            'left' => DEVVN_TET_HOLIDAY_URL . 'images/left-5.png',
+            'right' => DEVVN_TET_HOLIDAY_URL . 'images/right-5.png',
             'left_w' => 148,
             'right_w' => 148,
         ),
@@ -433,6 +439,10 @@ function devvn_tet_holiday_settings_page(){
                                 <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/style-4.jpg';?>" alt="">
                             </label>
                             <label>
+                                <input type="radio" name="tet_options[style]" value="style_5" <?php checked('style_5', $style, true);?>>
+                                <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/style-5.jpg';?>" alt="">
+                            </label>
+                            <label>
                                 <input type="radio" name="tet_options[style]" value="custom" <?php checked('custom', $style, true);?>>
                                 <span>Tuỳ chỉnh</span>
                             </label>
@@ -620,7 +630,7 @@ function devvn_tet_holiday_settings_page(){
 function devvn_get_tet_holiday_options($name = ''){
     $options = wp_parse_args(get_option('tet_options'),array(
         'zindex' => 99,
-        'style' => 'style_1',
+        'style' => 'style_5',
         'left_banner' => '',
         'right_banner' => '',
         'container_width' => 1140,
