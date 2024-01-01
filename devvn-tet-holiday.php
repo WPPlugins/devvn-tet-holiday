@@ -2,7 +2,7 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.3
+ * Version: 1.0.4
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
@@ -48,6 +48,12 @@ function devvn_tet_holiday_imgs($img = 'style_5', $value = ''){
             'left_w' => 148,
             'right_w' => 148,
         ),
+        'style_6' => array(
+            'left' => DEVVN_TET_HOLIDAY_URL . 'images/thin-1.png',
+            'right' => DEVVN_TET_HOLIDAY_URL . 'images/thin-2.png',
+            'left_w' => 145,
+            'right_w' => 145,
+        ),
         'bottom_1' => array(
             'url' => DEVVN_TET_HOLIDAY_URL . 'images/bottom-1.png',
             'full' => 0,
@@ -75,8 +81,16 @@ function devvn_tet_holiday_imgs($img = 'style_5', $value = ''){
     return isset($images[$img]) ? (array) $images[$img] : '';
 }
 
+function devvn_tet_custom_scripts() {
+    if (!wp_script_is('jquery')) {
+        wp_enqueue_script('jquery');
+    }
+}
+add_action('wp_enqueue_scripts', 'devvn_tet_custom_scripts');
+
 add_action('wp_footer', 'devvn_tet_holiday', 999);
 function devvn_tet_holiday(){
+
     $style = esc_attr(devvn_get_tet_holiday_options('style'));
     $left_width = intval(devvn_tet_holiday_imgs($style, 'left_w'));
     $right_width = intval(devvn_tet_holiday_imgs($style, 'right_w'));
@@ -89,6 +103,8 @@ function devvn_tet_holiday(){
     $bottom_w = $bottom_full ? '100%' : intval(devvn_tet_holiday_imgs($bottom_style, 'w')).'px';
 
     $enable_firework = intval(devvn_get_tet_holiday_options('enable_firework'));
+    $firework_color = sanitize_text_field(devvn_get_tet_holiday_options('firework_color'));
+    $firework_timer = intval(devvn_get_tet_holiday_options('firework_timer'));
     $enable_hoamaidao = esc_attr(devvn_get_tet_holiday_options('enable_hoamaidao'));
     $enable_audio = intval(devvn_get_tet_holiday_options('enable_audio'));
 
@@ -109,7 +125,7 @@ function devvn_tet_holiday(){
         $right_width = ($right_width && !is_wp_error($right_width) && is_array($right_width) && $right_width['width']) ? $right_width['width'] : '';
     }
     ?>
-    <style type="text/css">
+    <style>
         .tet_left img, .tet_right img {
             width: 100%;
             height: auto;
@@ -127,6 +143,29 @@ function devvn_tet_holiday(){
             right: 0;
             width: <?php echo esc_attr($right_width);?>px;
         }
+
+        <?php if($enable_firework == 3):?>
+        .firework {
+            position: fixed;
+            z-index: <?php echo esc_attr($zindex);?>;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        .firework canvas {
+            padding: 0;
+            margin: 0;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            position: absolute;
+            cursor: crosshair;
+            display: block;
+            z-index: <?php echo esc_attr($zindex);?>;
+            pointer-events: none;
+        }
+        <?php endif;?>
         <?php if(!$bottom_full):?>
         .tet_bottom {
             position: fixed;
@@ -165,9 +204,185 @@ function devvn_tet_holiday(){
         </div>
     <?php endif;?>
     <?php if($enable_firework == 1):?>
-    <script type="text/javascript">
-        var boddie,bits=90,speed=<?php echo intval(devvn_get_tet_holiday_options('firework_speed'));?>,bangs=<?php echo intval(devvn_get_tet_holiday_options('firework_number'));?>,colours=new Array("#03f","#f03","#fff","#f7efa1","#0cf","#f93","#f0c","#fff"),bangheight=new Array,intensity=new Array,colour=new Array,Xpos=new Array,Ypos=new Array,dX=new Array,dY=new Array,stars=new Array,decay=new Array,swide=800,shigh=600;function write_fire(e){var t;for(stars[e+"r"]=createDiv("|",12),boddie.appendChild(stars[e+"r"]),t=bits*e;t<bits+bits*e;t++)stars[t]=createDiv("*",13),boddie.appendChild(stars[t])}function createDiv(e,t){var o=document.createElement("div");return o.style.font=t+"px monospace",o.style.position="absolute",o.style.backgroundColor="transparent",o.appendChild(document.createTextNode(e)),o}function launch(e){colour[e]=Math.floor(Math.random()*colours.length),Xpos[e+"r"]=.5*swide,Ypos[e+"r"]=shigh-5,bangheight[e]=Math.round((.5+Math.random())*shigh*.4),dX[e+"r"]=(Math.random()-.5)*swide/bangheight[e],1.25<dX[e+"r"]?stars[e+"r"].firstChild.nodeValue="/":dX[e+"r"]<-1.25?stars[e+"r"].firstChild.nodeValue="\\":stars[e+"r"].firstChild.nodeValue="|",stars[e+"r"].style.color=colours[colour[e]]}function bang(e){for(var t,o=0,n=bits*e;n<bits+bits*e;n++)(t=stars[n].style).left=Xpos[n]+"px",t.top=Ypos[n]+"px",decay[n]?decay[n]--:o++,15==decay[n]?t.fontSize="10px":7==decay[n]?t.fontSize="2px":1==decay[n]&&(t.visibility="hidden"),Xpos[n]+=dX[n],Ypos[n]+=dY[n]+=1.25/intensity[e];o!=bits&&setTimeout("bang("+e+")",speed)}function stepthrough(e){var t,o,n,i=Xpos[e+"r"],d=Ypos[e+"r"];if(Xpos[e+"r"]+=dX[e+"r"],Ypos[e+"r"]-=4,Ypos[e+"r"]<bangheight[e]){for(o=Math.floor(3*Math.random()*colours.length),intensity[e]=5+4*Math.random(),t=e*bits;t<bits+bits*e;t++)Xpos[t]=Xpos[e+"r"],Ypos[t]=Ypos[e+"r"],dY[t]=(Math.random()-.5)*intensity[e],dX[t]=(Math.random()-.5)*(intensity[e]-Math.abs(dY[t]))*1.25,decay[t]=25+Math.floor(25*Math.random()),n=stars[t],o<colours.length?n.style.color=colours[t%2?colour[e]:o]:o<2*colours.length?n.style.color=colours[colour[e]]:n.style.color=colours[t%colours.length],n.style.fontSize="20px",n.style.visibility="visible";bang(e),launch(e)}stars[e+"r"].style.left=i+"px",stars[e+"r"].style.top=d+"px"}function set_width(){var e=999999,t=999999;document.documentElement&&document.documentElement.clientWidth&&(0<document.documentElement.clientWidth&&(e=document.documentElement.clientWidth),0<document.documentElement.clientHeight&&(t=document.documentElement.clientHeight)),void 0!==self.innerWidth&&self.innerWidth&&(0<self.innerWidth&&self.innerWidth<e&&(e=self.innerWidth),0<self.innerHeight&&self.innerHeight<t&&(t=self.innerHeight)),document.body.clientWidth&&(0<document.body.clientWidth&&document.body.clientWidth<e&&(e=document.body.clientWidth),0<document.body.clientHeight&&document.body.clientHeight<t&&(t=document.body.clientHeight)),999999!=e&&999999!=t||(e=800,t=600),swide=e,shigh=t}window.onload=function(){var e;if(document.getElementById)for((boddie=document.createElement("div")).style.position="fixed",boddie.style.bottom="0px",boddie.style.top="0px",boddie.style.overflow="visible",boddie.classList.add("tet_firework"),boddie.style.width="0",boddie.style.height="0",boddie.style.backgroundColor="transparent",boddie.style.pointerEvents="none",document.body.appendChild(boddie),set_width(),e=0;e<bangs;e++)write_fire(e),launch(e),setInterval("stepthrough("+e+")",speed)},window.onresize=set_width;
-    </script>
+        <script type="text/javascript">
+            var boddie,bits=90,speed=<?php echo intval(devvn_get_tet_holiday_options('firework_speed'));?>,bangs=<?php echo intval(devvn_get_tet_holiday_options('firework_number'));?>,colours=new Array("#03f","#f03","#fff","#f7efa1","#0cf","#f93","#f0c","#fff"),bangheight=new Array,intensity=new Array,colour=new Array,Xpos=new Array,Ypos=new Array,dX=new Array,dY=new Array,stars=new Array,decay=new Array,swide=800,shigh=600;function write_fire(e){var t;for(stars[e+"r"]=createDiv("|",12),boddie.appendChild(stars[e+"r"]),t=bits*e;t<bits+bits*e;t++)stars[t]=createDiv("*",13),boddie.appendChild(stars[t])}function createDiv(e,t){var o=document.createElement("div");return o.style.font=t+"px monospace",o.style.position="absolute",o.style.backgroundColor="transparent",o.appendChild(document.createTextNode(e)),o}function launch(e){colour[e]=Math.floor(Math.random()*colours.length),Xpos[e+"r"]=.5*swide,Ypos[e+"r"]=shigh-5,bangheight[e]=Math.round((.5+Math.random())*shigh*.4),dX[e+"r"]=(Math.random()-.5)*swide/bangheight[e],1.25<dX[e+"r"]?stars[e+"r"].firstChild.nodeValue="/":dX[e+"r"]<-1.25?stars[e+"r"].firstChild.nodeValue="\\":stars[e+"r"].firstChild.nodeValue="|",stars[e+"r"].style.color=colours[colour[e]]}function bang(e){for(var t,o=0,n=bits*e;n<bits+bits*e;n++)(t=stars[n].style).left=Xpos[n]+"px",t.top=Ypos[n]+"px",decay[n]?decay[n]--:o++,15==decay[n]?t.fontSize="10px":7==decay[n]?t.fontSize="2px":1==decay[n]&&(t.visibility="hidden"),Xpos[n]+=dX[n],Ypos[n]+=dY[n]+=1.25/intensity[e];o!=bits&&setTimeout("bang("+e+")",speed)}function stepthrough(e){var t,o,n,i=Xpos[e+"r"],d=Ypos[e+"r"];if(Xpos[e+"r"]+=dX[e+"r"],Ypos[e+"r"]-=4,Ypos[e+"r"]<bangheight[e]){for(o=Math.floor(3*Math.random()*colours.length),intensity[e]=5+4*Math.random(),t=e*bits;t<bits+bits*e;t++)Xpos[t]=Xpos[e+"r"],Ypos[t]=Ypos[e+"r"],dY[t]=(Math.random()-.5)*intensity[e],dX[t]=(Math.random()-.5)*(intensity[e]-Math.abs(dY[t]))*1.25,decay[t]=25+Math.floor(25*Math.random()),n=stars[t],o<colours.length?n.style.color=colours[t%2?colour[e]:o]:o<2*colours.length?n.style.color=colours[colour[e]]:n.style.color=colours[t%colours.length],n.style.fontSize="20px",n.style.visibility="visible";bang(e),launch(e)}stars[e+"r"].style.left=i+"px",stars[e+"r"].style.top=d+"px"}function set_width(){var e=999999,t=999999;document.documentElement&&document.documentElement.clientWidth&&(0<document.documentElement.clientWidth&&(e=document.documentElement.clientWidth),0<document.documentElement.clientHeight&&(t=document.documentElement.clientHeight)),void 0!==self.innerWidth&&self.innerWidth&&(0<self.innerWidth&&self.innerWidth<e&&(e=self.innerWidth),0<self.innerHeight&&self.innerHeight<t&&(t=self.innerHeight)),document.body.clientWidth&&(0<document.body.clientWidth&&document.body.clientWidth<e&&(e=document.body.clientWidth),0<document.body.clientHeight&&document.body.clientHeight<t&&(t=document.body.clientHeight)),999999!=e&&999999!=t||(e=800,t=600),swide=e,shigh=t}window.onload=function(){var e;if(document.getElementById)for((boddie=document.createElement("div")).style.position="fixed",boddie.style.bottom="0px",boddie.style.top="0px",boddie.style.overflow="visible",boddie.classList.add("tet_firework"),boddie.style.width="0",boddie.style.height="0",boddie.style.backgroundColor="transparent",boddie.style.pointerEvents="none",document.body.appendChild(boddie),set_width(),e=0;e<bangs;e++)write_fire(e),launch(e),setInterval("stepthrough("+e+")",speed)},window.onresize=set_width;
+            setTimeout(function() {
+                document.body.removeChild(boddie);
+            }, 10000);
+        </script>
+    <?php elseif ($enable_firework == 3):?>
+        <div class="firework"><canvas id="fire-work"></canvas></div>
+        <script type="text/javascript">
+            jQuery(document).ready(function() {
+                window.requestAnimFrame = function() {
+                    return window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || function(n) {
+                        window.setTimeout(n, 1e3 / 60)
+                    }
+                }();
+                function fireworksPlugin(n) {
+                    // Hàm chuyển đổi mã hex sang giá trị HSL
+                    function hexToHSL(hex) {
+                        hex = hex.replace(/^#/, '');
+                        let bigint = parseInt(hex, 16);
+                        let r = (bigint >> 16) & 255;
+                        let g = (bigint >> 8) & 255;
+                        let b = bigint & 255;
+                        r /= 255, g /= 255, b /= 255;
+                        let max = Math.max(r, g, b), min = Math.min(r, g, b);
+                        let h, s, l = (max + min) / 2;
+
+                        if (max === min) {
+                            h = s = 0; // achromatic
+                        } else {
+                            let d = max - min;
+                            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                            switch (max) {
+                                case r:
+                                    h = (g - b) / d + (g < b ? 6 : 0);
+                                    break;
+                                case g:
+                                    h = (b - r) / d + 2;
+                                    break;
+                                case b:
+                                    h = (r - g) / d + 4;
+                                    break;
+                            }
+                            h /= 6;
+                        }
+
+                        return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+                    }
+                    function r(n, t) {
+                        return Math.random() * (t - n) + n
+                    }
+                    function w(n, t, i, r) {
+                        var u = n - i
+                            , f = t - r;
+                        return Math.sqrt(Math.pow(u, 2) + Math.pow(f, 2))
+                    }
+                    function h(n, t, i, u) {
+                        for (this.x = n,
+                                 this.y = t,
+                                 this.sx = n,
+                                 this.sy = t,
+                                 this.tx = i,
+                                 this.ty = u,
+                                 this.distanceToTarget = w(n, t, i, u),
+                                 this.distanceTraveled = 0,
+                                 this.coordinates = [],
+                                 this.coordinateCount = 3; this.coordinateCount--; )
+                            this.coordinates.push([this.x, this.y]);
+                        this.angle = Math.atan2(u - t, i - n);
+                        this.speed = 1.5;
+                        this.acceleration = 1.03;
+                        this.brightness = r(60, 70);
+                        this.targetRadius = 1.5
+                    }
+                    function a(n, t) {
+                        for (this.x = n,
+                                 this.y = t,
+                                 this.coordinates = [],
+                                 this.coordinateCount = 5; this.coordinateCount--; )
+                            this.coordinates.push([this.x, this.y]);
+                        this.angle = r(0, Math.PI * 2);
+                        this.speed = r(1, 10);
+                        this.friction = .93;
+                        this.gravity = 1;
+                        this.hue = r(v - 15);
+                        this.brightness = r(30, 80);
+                        this.alpha = 2;
+                        this.decay = r(.015, .07)
+                    }
+                    function g(n, t) {
+                        for (var i = 80; i--; )
+                            o.push(new a(n,t))
+                    }
+                    function b() {
+                        var n, i;
+                        for (requestAnimFrame(b),
+                                 t.globalCompositeOperation = "destination-out",
+                                 t.fillStyle = "rgba(0, 0, 0, 0.5)",
+                                 t.fillRect(0, 0, f, e),
+                                 t.globalCompositeOperation = "lighter",
+                                 n = u.length; n--; )
+                            u[n].draw(),
+                                u[n].update(n);
+                        for (i = o.length; i--; )
+                            o[i].draw(),
+                                o[i].update(i);
+                        l >= d ? s || (u.push(new h(f / 2,e,r(0, f),r(0, e / 2))),
+                            l = 0) : l++;
+                        c >= k ? s && (u.push(new h(f / 2,e,y,p)),
+                            c = 0) : c++
+                    }
+                    var i = n, t = i.getContext("2d"), f = window.innerWidth, e = window.innerHeight, u = [], o = [], v = hexToHSL("<?php echo $firework_color;?>").h, k = 10, c = 0, d = 15, l = 0, s = !1, y, p;
+                    i.width = f;
+                    i.height = e;
+                    h.prototype.update = function(n) {
+                        this.coordinates.pop();
+                        this.coordinates.unshift([this.x, this.y]);
+                        this.targetRadius < 8 ? this.targetRadius += .3 : this.targetRadius = 1;
+                        this.speed *= this.acceleration;
+                        var t = Math.cos(this.angle) * this.speed
+                            , i = Math.sin(this.angle) * this.speed;
+                        this.distanceTraveled = w(this.sx, this.sy, this.x + t, this.y + i);
+                        this.distanceTraveled >= this.distanceToTarget ? (g(this.tx, this.ty),
+                            u.splice(n, 1)) : (this.x += t,
+                            this.y += i)
+                    };
+                    h.prototype.draw = function() {
+                        t.beginPath();
+                        t.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                        t.lineTo(this.x, this.y);
+                        t.strokeStyle = "hsl(" + v + ", 100%, " + this.brightness + "%)";
+                        t.stroke();
+                        t.beginPath();
+                        t.arc(this.tx, this.ty, this.targetRadius, 0, Math.PI * 2);
+                        t.stroke()
+                    };
+                    a.prototype.update = function(n) {
+                        this.coordinates.pop();
+                        this.coordinates.unshift([this.x, this.y]);
+                        this.speed *= this.friction;
+                        this.x += Math.cos(this.angle) * this.speed;
+                        this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                        this.alpha -= this.decay;
+                        this.alpha <= this.decay && o.splice(n, 1)
+                    };
+                    a.prototype.draw = function() {
+                        t.beginPath();
+                        t.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                        t.lineTo(this.x, this.y);
+                        t.strokeStyle = "hsla(" + this.hue + ", 100%, " + this.brightness + "%, " + this.alpha + ")";
+                        t.stroke()
+                    };
+                    i.addEventListener("mousemove", function(n) {
+                        y = n.pageX - i.offsetLeft;
+                        p = n.pageY - i.offsetTop
+                    });
+                    i.addEventListener("mousedown", function(n) {
+                        n.preventDefault();
+                        s = !0
+                    });
+                    i.addEventListener("mouseup", function(n) {
+                        n.preventDefault();
+                        s = !1
+                    });
+                    window.onload = b
+                }
+                i = document.getElementById("fire-work");
+                fireworksPlugin(i);
+                let countdown = <?php echo $firework_timer;?>;
+                let intervalId = setInterval(function() {
+                    if (countdown <= 0) {
+                        clearInterval(intervalId);
+                        jQuery("#fire-work").hide();
+                    }
+                    countdown -= 1;
+                }, 1000);
+            });
+        </script>
+    <?php endif;?>
     <?php if($enable_audio):?>
         <iframe src="<?php echo DEVVN_TET_HOLIDAY_URL;?>images/phao-hoa.mp3" allow="autoplay" style="display:none" id="iframeAudio"></iframe>
         <audio autoplay id="playAudio">
@@ -181,8 +396,16 @@ function devvn_tet_holiday(){
             else {
                 jQuery('#playAudio').remove() // just to make sure that it will not have 2x audio in the background
             }
+            let countdown_audio = <?php echo $firework_timer;?>;
+            let intervalAudioId = setInterval(function() {
+                if (countdown_audio <= 0) {
+                    clearInterval(intervalAudioId);
+                    jQuery('#iframeAudio').remove();
+                    jQuery('#playAudio').remove();
+                }
+                countdown_audio -= 1;
+            }, <?php echo ($firework_timer * 1000);?>);
         </script>
-    <?php endif;?>
     <?php endif;?>
     <?php if($enable_hoamaidao != 'none'):?>
     <script type="text/javascript">
@@ -311,6 +534,8 @@ function devvn_tet_holiday_settings_page(){
     $enable_firework = intval(devvn_get_tet_holiday_options('enable_firework'));
     $firework_speed = intval(devvn_get_tet_holiday_options('firework_speed'));
     $firework_number = intval(devvn_get_tet_holiday_options('firework_number'));
+    $firework_timer = intval(devvn_get_tet_holiday_options('firework_timer'));
+    $firework_color = devvn_get_tet_holiday_options('firework_color');
     $enable_hoamaidao = esc_attr(devvn_get_tet_holiday_options('enable_hoamaidao'));
     $number_tet_mobile = intval(devvn_get_tet_holiday_options('number_tet_mobile'));
     $number_tet_pc = intval(devvn_get_tet_holiday_options('number_tet_pc'));
@@ -408,6 +633,15 @@ function devvn_tet_holiday_settings_page(){
         .tet_hide{
             display: none !important;
         }
+        .tet_style_radio.phao_hoa img {
+            max-height: 80px;
+        }
+        .tet_style_radio.tet_style_radio_banner img {
+            max-height: 200px;
+        }
+        .enable_firework_sh.hide{
+            display: none !important;
+        }
     </style>
     <div class="wrap">
         <h1><?php _e('Trang trí Tết', 'devvn-tet-holiday');?></h1>
@@ -441,6 +675,10 @@ function devvn_tet_holiday_settings_page(){
                             <label>
                                 <input type="radio" name="tet_options[style]" value="style_5" <?php checked('style_5', $style, true);?>>
                                 <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/style-5.jpg';?>" alt="">
+                            </label>
+                            <label>
+                                <input type="radio" name="tet_options[style]" value="style_6" <?php checked('style_6', $style, true);?>>
+                                <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/giapthin2024.png';?>" alt="">
                             </label>
                             <label>
                                 <input type="radio" name="tet_options[style]" value="custom" <?php checked('custom', $style, true);?>>
@@ -501,22 +739,37 @@ function devvn_tet_holiday_settings_page(){
                 <tr class="tet_border_top">
                     <th scope="row"><label><?php _e('Bật pháo hoa', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <label style="margin-right: 20px;"><input type="radio" value="2" name="tet_options[enable_firework]" <?php checked(2, $enable_firework, true);?>/> Tắt</label>
-                        <label><input type="radio" value="1" name="tet_options[enable_firework]" <?php checked(1, $enable_firework, true);?>/> Bật</label>
+                        <div class="tet_style_radio phao_hoa">
+                            <label style="margin-right: 20px;"><input type="radio" value="2" class="enable_firework_type" name="tet_options[enable_firework]" <?php checked(2, $enable_firework);?>/> <span>Tắt</span></label>
+                            <label>
+                                <input type="radio" value="1" class="enable_firework_type" name="tet_options[enable_firework]" <?php checked(1, $enable_firework);?>/>
+                                <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/phaohoa type1.png';?>" alt=""/>
+                            </label>
+                            <label>
+                                <input type="radio" value="3" class="enable_firework_type" name="tet_options[enable_firework]" <?php checked(3, $enable_firework);?>/>
+                                <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/phaohoa type2.png';?>" alt=""/>
+                            </label>
+                        </div>
                     </td>
                 </tr>
-                <tr>
+                <tr class="enable_firework_sh enable_firework_1">
                     <th scope="row"><label><?php _e('Tốc độ bắn pháo hoa', 'devvn-tet-holiday')?></label></th>
                     <td>
                         <input type="number" min="1" value="<?php echo $firework_speed;?>" name="tet_options[firework_speed]" />
                         <br><small>Số càng nhỏ thì bắn càng nhanh. Mặc định là 30</small>
                     </td>
                 </tr>
-                <tr>
+                <tr class="enable_firework_sh enable_firework_1">
                     <th scope="row"><label><?php _e('Số pháo hoa bắn cùng lúc', 'devvn-tet-holiday')?></label></th>
                     <td>
                         <input type="number" min="1" value="<?php echo $firework_number;?>" name="tet_options[firework_number]" />
                         <br><small>Mặc định là 5</small>
+                    </td>
+                </tr>
+                <tr class="enable_firework_sh enable_firework_3">
+                    <th scope="row"><label><?php _e('Màu pháo hoa', 'devvn-tet-holiday')?></label></th>
+                    <td>
+                        <input type="color" value="<?php echo $firework_color;?>" name="tet_options[firework_color]" />
                     </td>
                 </tr>
                 <tr>
@@ -525,6 +778,13 @@ function devvn_tet_holiday_settings_page(){
                         <label style="margin-right: 20px;"><input type="radio" value="0" name="tet_options[enable_audio]" <?php checked(0, $enable_audio, true);?>/> Tắt</label>
                         <label><input type="radio" value="1" name="tet_options[enable_audio]" <?php checked(1, $enable_audio, true);?>/> Bật</label>
                         <br><small>Có thể không chạy ở 1 số trình duyệt. Và có thể lần đầu không chạy nhưng khi chuyển trang sẽ chạy</small>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label><?php _e('Thời gian bắn pháo hoa', 'devvn-tet-holiday')?></label></th>
+                    <td>
+                        <input type="number" step="1" min="0" value="<?php echo $firework_timer;?>" name="tet_options[firework_timer]" />s
+                        <br><small>Mặc định là 30s</small>
                     </td>
                 </tr>
                 <tr class="tet_border_top">
@@ -620,6 +880,16 @@ function devvn_tet_holiday_settings_page(){
                     parentDiv.find('input[type="hidden"]').val('');
                     return false;
                 });
+
+                function enable_firework_sh(){
+                    let thisVal = $('.enable_firework_type:checked').val();
+                    $('.enable_firework_sh').addClass('hide');
+                    $('.enable_firework_'+thisVal).removeClass('hide');
+                }
+                $('body').on('change', '.enable_firework_type', function (){
+                    enable_firework_sh();
+                });
+                enable_firework_sh();
             });
         })(jQuery);
     </script>
@@ -630,7 +900,7 @@ function devvn_tet_holiday_settings_page(){
 function devvn_get_tet_holiday_options($name = ''){
     $options = wp_parse_args(get_option('tet_options'),array(
         'zindex' => 99,
-        'style' => 'style_5',
+        'style' => 'style_6',
         'left_banner' => '',
         'right_banner' => '',
         'container_width' => 1140,
@@ -639,10 +909,12 @@ function devvn_get_tet_holiday_options($name = ''){
         'enable_firework' => 1,
         'firework_speed' => 30,
         'firework_number' => 5,
+        'firework_timer' => 30,
         'enable_hoamaidao' => 'dao',
         'number_tet_mobile' => 10,
         'number_tet_pc' => 20,
         'enable_audio' => 0,
+        'firework_color' => '#FF0000',
     ));
     if($name){
         return (isset($options[$name]) && $options[$name]) ? $options[$name] : '';
