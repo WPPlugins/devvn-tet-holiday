@@ -2,7 +2,7 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.4
+ * Version: 1.0.5
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
@@ -92,10 +92,10 @@ add_action('wp_footer', 'devvn_tet_holiday', 999);
 function devvn_tet_holiday(){
 
     $style = esc_attr(devvn_get_tet_holiday_options('style'));
-    $left_width = intval(devvn_tet_holiday_imgs($style, 'left_w'));
-    $right_width = intval(devvn_tet_holiday_imgs($style, 'right_w'));
+    $left_width = (int) devvn_tet_holiday_imgs($style, 'left_w');
+    $right_width = (int) devvn_tet_holiday_imgs($style, 'right_w');
     $zindex = intval(devvn_get_tet_holiday_options('zindex'));
-    $container_width = intval(devvn_get_tet_holiday_options('container_width'));
+    $container_width = (int) devvn_get_tet_holiday_options('container_width');
 
     $bottom_style = esc_attr(devvn_get_tet_holiday_options('bottom_style'));
     $bottom_full = intval(devvn_tet_holiday_imgs($bottom_style, 'full'));
@@ -104,6 +104,8 @@ function devvn_tet_holiday(){
 
     $enable_firework = intval(devvn_get_tet_holiday_options('enable_firework'));
     $firework_color = sanitize_text_field(devvn_get_tet_holiday_options('firework_color'));
+    $firework_speed_mobile = intval(devvn_get_tet_holiday_options('firework_speed_mobile'));
+    $firework_speed_pc = intval(devvn_get_tet_holiday_options('firework_speed_pc'));
     $firework_timer = intval(devvn_get_tet_holiday_options('firework_timer'));
     $enable_hoamaidao = esc_attr(devvn_get_tet_holiday_options('enable_hoamaidao'));
     $enable_audio = intval(devvn_get_tet_holiday_options('enable_audio'));
@@ -118,8 +120,8 @@ function devvn_tet_holiday(){
         $left_url = wp_get_attachment_image_url($left_banner, 'full');
         $right_url = wp_get_attachment_image_url($right_banner, 'full');
 
-        $left_width = wp_get_attachment_metadata($left_banner);
-        $left_width = ($left_width && !is_wp_error($left_width) && is_array($left_width) && $left_width['width']) ? $left_width['width'] : '';
+        $left_width = (int) wp_get_attachment_metadata($left_banner);
+        $left_width = ($left_width && !is_wp_error($left_width) && is_array($left_width) && $left_width['width']) ? $left_width['width'] : 0;
 
         $right_width = wp_get_attachment_metadata($right_banner);
         $right_width = ($right_width && !is_wp_error($right_width) && is_array($right_width) && $right_width['width']) ? $right_width['width'] : '';
@@ -188,14 +190,16 @@ function devvn_tet_holiday(){
             pointer-events: none;
         }
         <?php endif;?>
-        @media (max-width: <?php echo esc_attr(($container_width+$left_width));?>px){
+        @media (max-width: <?php echo esc_attr($container_width + $left_width);?>px){
             .tet_left, .tet_right, .tet_bottom{
                 display: none !important;
             }
         }
     </style>
-    <?php if($left_url):?><div class="tet_left"><img src="<?php echo esc_url($left_url);?>" alt=""/></div><?php endif;?>
-    <?php if($right_url):?><div class="tet_right"><img src="<?php echo esc_url($right_url);?>" alt=""/></div><?php endif;?>
+    <?php if($style != 'hidden'):?>
+        <?php if($left_url):?><div class="tet_left"><img src="<?php echo esc_url($left_url);?>" alt=""/></div><?php endif;?>
+        <?php if($right_url):?><div class="tet_right"><img src="<?php echo esc_url($right_url);?>" alt=""/></div><?php endif;?>
+    <?php endif;?>
     <?php if($bottom_style != 'none'):?>
         <div class="tet_bottom">
             <?php if(!$bottom_full):?>
@@ -315,7 +319,10 @@ function devvn_tet_holiday(){
                         c >= k ? s && (u.push(new h(f / 2,e,y,p)),
                             c = 0) : c++
                     }
-                    var i = n, t = i.getContext("2d"), f = window.innerWidth, e = window.innerHeight, u = [], o = [], v = hexToHSL("<?php echo $firework_color;?>").h, k = 10, c = 0, d = 15, l = 0, s = !1, y, p;
+                    var i = n, t = i.getContext("2d"), f = window.innerWidth, e = window.innerHeight, u = [], o = [], v = hexToHSL("<?php echo $firework_color;?>").h, k = 10, c = 0, d = <?php echo $firework_speed_pc;?>, l = 0, s = !1, y, p;
+                    if (matchMedia('only screen and (max-width: 550px)').matches) {
+                        d = <?php echo $firework_speed_mobile;?>;
+                    }
                     i.width = f;
                     i.height = e;
                     h.prototype.update = function(n) {
@@ -535,6 +542,8 @@ function devvn_tet_holiday_settings_page(){
     $firework_speed = intval(devvn_get_tet_holiday_options('firework_speed'));
     $firework_number = intval(devvn_get_tet_holiday_options('firework_number'));
     $firework_timer = intval(devvn_get_tet_holiday_options('firework_timer'));
+    $firework_speed_pc = intval(devvn_get_tet_holiday_options('firework_speed_pc'));
+    $firework_speed_mobile = intval(devvn_get_tet_holiday_options('firework_speed_mobile'));
     $firework_color = devvn_get_tet_holiday_options('firework_color');
     $enable_hoamaidao = esc_attr(devvn_get_tet_holiday_options('enable_hoamaidao'));
     $number_tet_mobile = intval(devvn_get_tet_holiday_options('number_tet_mobile'));
@@ -653,9 +662,13 @@ function devvn_tet_holiday_settings_page(){
             <table class="form-table">
                 <tbody>
                 <tr>
-                    <th scope="row"><label><?php _e('Chọn kiểu', 'devvn-tet-holiday')?></label></th>
+                    <th scope="row"><label><?php _e('Chọn kiểu câu đối', 'devvn-tet-holiday')?></label></th>
                     <td>
                         <div class="tet_style_radio tet_style_radio_banner">
+                            <label>
+                                <input type="radio" name="tet_options[style]" value="hidden" <?php checked('hidden', $style, true);?>>
+                                <span>Tắt câu đối</span>
+                            </label>
                             <label>
                                 <input type="radio" name="tet_options[style]" value="style_1" <?php checked('style_1', $style, true);?>>
                                 <img src="<?php echo DEVVN_TET_HOLIDAY_URL . 'images/style-1.jpg';?>" alt="">
@@ -770,6 +783,20 @@ function devvn_tet_holiday_settings_page(){
                     <th scope="row"><label><?php _e('Màu pháo hoa', 'devvn-tet-holiday')?></label></th>
                     <td>
                         <input type="color" value="<?php echo $firework_color;?>" name="tet_options[firework_color]" />
+                    </td>
+                </tr>
+                <tr class="enable_firework_sh enable_firework_3">
+                    <th scope="row"><label><?php _e('Tốc độ bắn trên PC', 'devvn-tet-holiday')?></label></th>
+                    <td>
+                        <input type="number" min="1" value="<?php echo $firework_speed_pc;?>" name="tet_options[firework_speed_pc]" />
+                        <br><small>Mặc định là 15. Số càng nhỏ càng nhanh</small>
+                    </td>
+                </tr>
+                <tr class="enable_firework_sh enable_firework_3">
+                    <th scope="row"><label><?php _e('Tốc độ bắn trên Mobile', 'devvn-tet-holiday')?></label></th>
+                    <td>
+                        <input type="number" min="1" value="<?php echo $firework_speed_mobile;?>" name="tet_options[firework_speed_mobile]" />
+                        <br><small>Mặc định là 50. Số càng nhỏ càng nhanh</small>
                     </td>
                 </tr>
                 <tr>
@@ -909,6 +936,8 @@ function devvn_get_tet_holiday_options($name = ''){
         'enable_firework' => 1,
         'firework_speed' => 30,
         'firework_number' => 5,
+        'firework_speed_pc' => 15,
+        'firework_speed_mobile' => 50,
         'firework_timer' => 30,
         'enable_hoamaidao' => 'dao',
         'number_tet_mobile' => 10,
