@@ -2,11 +2,12 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.5
+ * Version: 1.0.6
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
  * Text Domain: devvn-tet-holiday
+ * Domain Path: /languages
 */
 defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
@@ -708,8 +709,8 @@ function devvn_tet_holiday_settings_page(){
                                 <td>
                                     <div class="tet-upload-image <?php if($left_banner):?>has-image<?php endif;?>">
                                         <div class="view-has-value">
-                                            <input type="hidden" class="clone_delete" name="tet_options[left_banner]" id="maps_marker_icon" value="<?php echo $left_banner;?>"/>
-                                            <img src="<?php echo wp_get_attachment_image_url($left_banner,'full')?>" class="image_view pins_img"/>
+                                            <input type="hidden" class="clone_delete" name="tet_options[left_banner]" id="maps_marker_icon" value="<?php echo esc_attr($left_banner);?>"/>
+                                            <img src="<?php echo esc_url(wp_get_attachment_image_url($left_banner,'full'))?>" class="image_view pins_img"/>
                                             <a href="#" class="svl-delete-image">x</a>
                                         </div>
                                         <div class="hidden-has-value"><input type="button" class="tet-upload button" value="<?php _e( 'Chọn ảnh bên trái', 'devvn-tet-holiday' )?>" /></div>
@@ -718,8 +719,8 @@ function devvn_tet_holiday_settings_page(){
                                 <td>
                                     <div class="tet-upload-image <?php if($right_banner):?>has-image<?php endif;?>">
                                         <div class="view-has-value">
-                                            <input type="hidden" class="clone_delete" name="tet_options[right_banner]" id="maps_marker_icon" value="<?php echo $right_banner;?>"/>
-                                            <img src="<?php echo wp_get_attachment_image_url($right_banner,'full')?>" class="image_view pins_img"/>
+                                            <input type="hidden" class="clone_delete" name="tet_options[right_banner]" id="maps_marker_icon" value="<?php echo esc_attr($right_banner);?>"/>
+                                            <img src="<?php echo esc_url(wp_get_attachment_image_url($right_banner,'full'))?>" class="image_view pins_img"/>
                                             <a href="#" class="svl-delete-image">x</a>
                                         </div>
                                         <div class="hidden-has-value"><input type="button" class="tet-upload button" value="<?php _e( 'Chọn ảnh bên phải', 'devvn-tet-holiday' )?>" /></div>
@@ -768,34 +769,34 @@ function devvn_tet_holiday_settings_page(){
                 <tr class="enable_firework_sh enable_firework_1">
                     <th scope="row"><label><?php _e('Tốc độ bắn pháo hoa', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <input type="number" min="1" value="<?php echo $firework_speed;?>" name="tet_options[firework_speed]" />
+                        <input type="number" min="1" value="<?php echo esc_attr($firework_speed);?>" name="tet_options[firework_speed]" />
                         <br><small>Số càng nhỏ thì bắn càng nhanh. Mặc định là 30</small>
                     </td>
                 </tr>
                 <tr class="enable_firework_sh enable_firework_1">
                     <th scope="row"><label><?php _e('Số pháo hoa bắn cùng lúc', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <input type="number" min="1" value="<?php echo $firework_number;?>" name="tet_options[firework_number]" />
+                        <input type="number" min="1" value="<?php echo esc_attr($firework_number);?>" name="tet_options[firework_number]" />
                         <br><small>Mặc định là 5</small>
                     </td>
                 </tr>
                 <tr class="enable_firework_sh enable_firework_3">
                     <th scope="row"><label><?php _e('Màu pháo hoa', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <input type="color" value="<?php echo $firework_color;?>" name="tet_options[firework_color]" />
+                        <input type="color" value="<?php echo esc_attr($firework_color);?>" name="tet_options[firework_color]" />
                     </td>
                 </tr>
                 <tr class="enable_firework_sh enable_firework_3">
                     <th scope="row"><label><?php _e('Tốc độ bắn trên PC', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <input type="number" min="1" value="<?php echo $firework_speed_pc;?>" name="tet_options[firework_speed_pc]" />
+                        <input type="number" min="1" value="<?php echo esc_attr($firework_speed_pc);?>" name="tet_options[firework_speed_pc]" />
                         <br><small>Mặc định là 15. Số càng nhỏ càng nhanh</small>
                     </td>
                 </tr>
                 <tr class="enable_firework_sh enable_firework_3">
                     <th scope="row"><label><?php _e('Tốc độ bắn trên Mobile', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <input type="number" min="1" value="<?php echo $firework_speed_mobile;?>" name="tet_options[firework_speed_mobile]" />
+                        <input type="number" min="1" value="<?php echo esc_attr($firework_speed_mobile);?>" name="tet_options[firework_speed_mobile]" />
                         <br><small>Mặc định là 50. Số càng nhỏ càng nhanh</small>
                     </td>
                 </tr>
@@ -810,7 +811,7 @@ function devvn_tet_holiday_settings_page(){
                 <tr>
                     <th scope="row"><label><?php _e('Thời gian bắn pháo hoa', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <input type="number" step="1" min="0" value="<?php echo $firework_timer;?>" name="tet_options[firework_timer]" />s
+                        <input type="number" step="1" min="0" value="<?php echo esc_attr($firework_timer);?>" name="tet_options[firework_timer]" />s
                         <br><small>Mặc định là 30s</small>
                     </td>
                 </tr>
@@ -826,14 +827,14 @@ function devvn_tet_holiday_settings_page(){
                 <tr>
                     <th scope="row"><label><?php _e('Số hoa trên PC', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <input type="number" min="1" value="<?php echo $number_tet_pc;?>" name="tet_options[number_tet_pc]" />
+                        <input type="number" min="1" value="<?php echo esc_attr($number_tet_pc);?>" name="tet_options[number_tet_pc]" />
                         <br><small>Mặc định là 20</small>
                     </td>
                 </tr>
                 <tr>
                     <th scope="row"><label><?php _e('Số hoa trên Mobile', 'devvn-tet-holiday')?></label></th>
                     <td>
-                        <input type="number" min="1" value="<?php echo $number_tet_mobile;?>" name="tet_options[number_tet_mobile]" />
+                        <input type="number" min="1" value="<?php echo esc_attr($number_tet_mobile);?>" name="tet_options[number_tet_mobile]" />
                         <br><small>Mặc định là 10</small>
                     </td>
                 </tr>

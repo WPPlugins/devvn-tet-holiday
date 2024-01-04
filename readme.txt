@@ -4,7 +4,7 @@ Donate link: https://levantoan.com/donate/
 Tags: câu đối, cây đào, hoa mai, hoa đào, trang trí Tết, Tet holiday, trang trí Tết Việt Nam
 Requires at least: 4.3
 Tested up to: 6.4.2
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0
 
@@ -14,7 +14,7 @@ Trang trí Tết cho website của bạn. Có hoa mai, hoa đào, câu đối 2 
 
 Trang trí Tết cho website của bạn. Có hoa mai, hoa đào, câu đối 2 bên và pháo hoa bắn cực đẹp
 
-* Chọn kiểu hiển thị bên trên: Có 3 kiểu và tương lai còn nhiều hơn nữa
+* Chọn kiểu hiển thị câu đối 2 bên: Có 6 kiểu và tương lai còn nhiều hơn nữa. Có thể tắt
 * Chọn kiểu chân trang: Có 2 kiểu và có thể ẩn. Tương lai còn nhiều hơn nữa
 * Bật/Tắt bắn pháo hoa
 * Bật/Tắt âm thanh khi bắn pháo hoa
@@ -29,6 +29,10 @@ Và còn nhiều option khác. Các bạn sử dụng và khám phá tiếp nhé
 2. screenshot-2.png
 
 == Changelog ==
+
+= 1.0.6 =
+
+* Cập nhật tăng cường bảo mật
 
 = 1.0.5 =
 
