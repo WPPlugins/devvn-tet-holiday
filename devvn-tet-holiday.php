@@ -2,7 +2,7 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.6
+ * Version: 1.0.7
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
@@ -16,6 +16,11 @@ if ( !defined( 'DEVVN_TET_HOLIDAY_BASENAME' ) )
 
 if (!defined('DEVVN_TET_HOLIDAY_URL'))
     define('DEVVN_TET_HOLIDAY_URL', plugin_dir_url(__FILE__));
+
+add_action( 'init', 'devvn_tet_load_textdomain' );
+function devvn_tet_load_textdomain() {
+    load_plugin_textdomain( 'devvn-tet-holiday', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
 
 function devvn_tet_holiday_imgs($img = 'style_5', $value = ''){
     $images = apply_filters('devvn_tet_holiday_imgs', array(
@@ -121,8 +126,8 @@ function devvn_tet_holiday(){
         $left_url = wp_get_attachment_image_url($left_banner, 'full');
         $right_url = wp_get_attachment_image_url($right_banner, 'full');
 
-        $left_width = (int) wp_get_attachment_metadata($left_banner);
-        $left_width = ($left_width && !is_wp_error($left_width) && is_array($left_width) && $left_width['width']) ? $left_width['width'] : 0;
+        $left_width = wp_get_attachment_metadata($left_banner);
+        $left_width = ($left_width && !is_wp_error($left_width) && is_array($left_width) && $left_width['width']) ? $left_width['width'] : '';
 
         $right_width = wp_get_attachment_metadata($right_banner);
         $right_width = ($right_width && !is_wp_error($right_width) && is_array($right_width) && $right_width['width']) ? $right_width['width'] : '';
