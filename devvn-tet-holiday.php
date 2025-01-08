@@ -2,7 +2,7 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.7
+ * Version: 1.0.8
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
@@ -82,7 +82,7 @@ function devvn_tet_holiday_imgs($img = 'style_5', $value = ''){
         ),
     ));
     if($value){
-        return isset($images[$img][$value]) ? esc_attr($images[$img][$value]) : '';
+        return isset($images[$img][$value]) ? esc_attr(apply_filters('devvn_tet_holiday_imgs_value', $images[$img][$value], $img, $value)) : '';
     }
     return isset($images[$img]) ? (array) $images[$img] : '';
 }
@@ -552,6 +552,8 @@ function devvn_tet_holiday_settings_page(){
     $firework_speed_mobile = intval(devvn_get_tet_holiday_options('firework_speed_mobile'));
     $firework_color = devvn_get_tet_holiday_options('firework_color');
     $enable_hoamaidao = esc_attr(devvn_get_tet_holiday_options('enable_hoamaidao'));
+    $hoadao_custom = esc_attr(devvn_get_tet_holiday_options('hoadao_custom'));
+    $hoamai_custom = esc_attr(devvn_get_tet_holiday_options('hoamai_custom'));
     $number_tet_mobile = intval(devvn_get_tet_holiday_options('number_tet_mobile'));
     $number_tet_pc = intval(devvn_get_tet_holiday_options('number_tet_pc'));
     $enable_audio = intval(devvn_get_tet_holiday_options('enable_audio'));
@@ -645,7 +647,7 @@ function devvn_tet_holiday_settings_page(){
             text-align: center;
             text-decoration: none;
         }
-        .tet_hide{
+        .tet_hide, .hoa_hide{
             display: none !important;
         }
         .tet_style_radio.phao_hoa img {
@@ -829,6 +831,38 @@ function devvn_tet_holiday_settings_page(){
                         <label style="margin-right: 20px;"><input type="radio" value="both" name="tet_options[enable_hoamaidao]" <?php checked('both', $enable_hoamaidao, true);?>/> Cả hoa đào <img width="15" src="<?php echo esc_url(devvn_tet_holiday_imgs('dao', 'url'));?>" alt="">  và hoa mai <img width="15" src="<?php echo esc_url(devvn_tet_holiday_imgs('mai', 'url'));?>" alt=""></label>
                     </td>
                 </tr>
+                <tr class="hoa_style_custom <?php echo ($enable_hoamaidao != 'none') ? '' : 'hoa_hide';?>">
+                    <th scope="row"><label><?php _e('Hình ảnh hoa đào', 'devvn-tet-holiday')?></label></th>
+                    <td>
+                        <div class="tet-upload-image <?php if($hoadao_custom):?>has-image<?php endif;?>">
+                            <div class="view-has-value">
+                                <input type="hidden" class="clone_delete" name="tet_options[hoadao_custom]" id="maps_marker_icon" value="<?php echo esc_attr($hoadao_custom);?>"/>
+                                <img src="<?php echo esc_url(wp_get_attachment_image_url($hoadao_custom,'full'))?>" class="image_view pins_img"/>
+                                <a href="#" class="svl-delete-image">x</a>
+                            </div>
+                            <div class="hidden-has-value">
+                                <input type="button" class="tet-upload button" value="<?php _e( 'Chọn ảnh hoa đào', 'devvn-tet-holiday' )?>" />
+                                <br>Không bắt buộc. Mặc định là <img width="15" src="<?php echo esc_url(devvn_tet_holiday_imgs('dao', 'url'));?>" alt="">
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="hoa_style_custom <?php echo ($enable_hoamaidao != 'none') ? '' : 'hoa_hide';?>">
+                    <th scope="row"><label><?php _e('Hình ảnh hoa mai', 'devvn-tet-holiday')?></label></th>
+                    <td>
+                        <div class="tet-upload-image <?php if($hoamai_custom):?>has-image<?php endif;?>">
+                            <div class="view-has-value">
+                                <input type="hidden" class="clone_delete" name="tet_options[hoamai_custom]" id="maps_marker_icon" value="<?php echo esc_attr($hoamai_custom);?>"/>
+                                <img src="<?php echo esc_url(wp_get_attachment_image_url($hoamai_custom,'full'))?>" class="image_view pins_img"/>
+                                <a href="#" class="svl-delete-image">x</a>
+                            </div>
+                            <div class="hidden-has-value">
+                                <input type="button" class="tet-upload button" value="<?php _e( 'Chọn ảnh hoa mai', 'devvn-tet-holiday' )?>" />
+                                <br>Không bắt buộc. Mặc định là <img width="15" src="<?php echo esc_url(devvn_tet_holiday_imgs('mai', 'url'));?>" alt="">
+                            </div>
+                        </div>
+                    </td>
+                </tr>
                 <tr>
                     <th scope="row"><label><?php _e('Số hoa trên PC', 'devvn-tet-holiday')?></label></th>
                     <td>
@@ -875,7 +909,16 @@ function devvn_tet_holiday_settings_page(){
                        $('.tet_style_custom').addClass('tet_hide');
                    }
                });
-               
+
+               $('input[name="tet_options[enable_hoamaidao]"]').on('change', function (){
+                   let thisVal = $('input[name="tet_options[enable_hoamaidao]"]:checked').val();
+                   if(thisVal != 'none'){
+                       $('.hoa_style_custom').removeClass('hoa_hide');
+                   }else{
+                       $('.hoa_style_custom').addClass('hoa_hide');
+                   }
+               });
+
                 //image upload
                 $('body').on('click','.tet-upload',function(e){
                     // Prevents the default action from occuring.
@@ -933,7 +976,7 @@ function devvn_tet_holiday_settings_page(){
 function devvn_get_tet_holiday_options($name = ''){
     $options = wp_parse_args(get_option('tet_options'),array(
         'zindex' => 99,
-        'style' => 'style_6',
+        'style' => 'style_1',
         'left_banner' => '',
         'right_banner' => '',
         'container_width' => 1140,
@@ -946,6 +989,8 @@ function devvn_get_tet_holiday_options($name = ''){
         'firework_speed_mobile' => 50,
         'firework_timer' => 30,
         'enable_hoamaidao' => 'dao',
+        'hoadao_custom' => '',
+        'hoamai_custom' => '',
         'number_tet_mobile' => 10,
         'number_tet_pc' => 20,
         'enable_audio' => 0,
@@ -956,3 +1001,26 @@ function devvn_get_tet_holiday_options($name = ''){
     }
     return $options;
 }
+
+add_filter('devvn_tet_holiday_imgs', function ($args){
+    $hoadao = devvn_get_tet_holiday_options('hoadao_custom');
+    if($hoadao){
+
+        $image = wp_get_attachment_image_src( $hoadao, 'full' );
+        list( $src, $width, $height ) = $image;
+
+        $args['dao']['url'] = $src;
+        $args['dao']['w'] = $width;
+    }
+
+    $hoamai = devvn_get_tet_holiday_options('hoamai_custom');
+    if($hoamai){
+
+        $image = wp_get_attachment_image_src( $hoamai, 'full' );
+        list( $src, $width, $height ) = $image;
+
+        $args['mai']['url'] = $src;
+        $args['mai']['w'] = $width;
+    }
+    return $args;
+});

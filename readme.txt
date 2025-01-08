@@ -3,8 +3,8 @@ Contributors: levantoan
 Donate link: https://levantoan.com/donate/
 Tags: câu đối, cây đào, hoa mai, hoa đào, trang trí Tết, Tet holiday, trang trí Tết Việt Nam
 Requires at least: 4.3
-Tested up to: 6.4.2
-Stable tag: 1.0.7
+Tested up to: 6.7.1
+Stable tag: 1.0.8
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0
 
@@ -29,6 +29,10 @@ Và còn nhiều option khác. Các bạn sử dụng và khám phá tiếp nhé
 2. screenshot-2.png
 
 == Changelog ==
+
+= 1.0.8 =
+
+* Thêm mục up ảnh hoa mai, hoa đào bất kỳ (Theo kích thước của ảnh nên chú ý up ảnh nhỏ nhé)
 
 = 1.0.7 =
 
