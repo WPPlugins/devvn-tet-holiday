@@ -1,10 +1,10 @@
 === DevVN - Trang trí Tết Việt Nam ===
 Contributors: levantoan
 Donate link: https://levantoan.com/donate/
-Tags: câu đối, cây đào, hoa mai, hoa đào, trang trí Tết, Tet holiday, trang trí Tết Việt Nam
+Tags: trang trí Tết, Tet holiday, hoa đào, hoa mai, câu đối
 Requires at least: 4.3
-Tested up to: 6.7.1
-Stable tag: 1.0.8
+Tested up to: 6.9
+Stable tag: 1.0.9
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0
 
@@ -29,6 +29,21 @@ Và còn nhiều option khác. Các bạn sử dụng và khám phá tiếp nhé
 2. screenshot-2.png
 
 == Changelog ==
+
+= 1.0.9 =
+
+* SECURITY: Thêm callback sanitization cho register_setting() để validate và sanitize tất cả các trường dữ liệu
+* SECURITY: Thêm re-sanitization khi load dữ liệu từ database để ngăn chặn XSS attacks
+* SECURITY: Tăng cường input sanitization cho tất cả các trường (content, URLs, text fields, numeric values)
+* SECURITY: Thêm capability check (manage_options) cho trang settings
+* CODE: Sửa lỗi WordPress Coding Standards (function prefixes, hook names, input sanitization)
+* CODE: Cải thiện code quality và tuân thủ WordPress Plugin Check requirements
+* CODE: Thêm proper escaping và sanitization xuyên suốt plugin (esc_url, esc_attr, esc_html_e, esc_js, absint)
+* CODE: Sử dụng absint() thay vì intval() cho tất cả numeric values
+* CODE: Cải thiện formatting và spacing theo WordPress Coding Standards
+* CODE: Thay thế tất cả _e() bằng esc_html_e() để đảm bảo output được escape đúng cách
+* CODE: Thêm License và License URI vào plugin header để tuân thủ WordPress Plugin Check
+* CODE: Giảm số lượng tags từ 7 xuống 5 để tuân thủ yêu cầu của WordPress Plugin Directory
 
 = 1.0.8 =
 
