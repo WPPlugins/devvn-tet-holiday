@@ -4,7 +4,7 @@ Donate link: https://levantoan.com/donate/
 Tags: trang trí Tết, Tet holiday, hoa đào, hoa mai, câu đối
 Requires at least: 4.3
 Tested up to: 6.9
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0
 
@@ -29,6 +29,10 @@ Và còn nhiều option khác. Các bạn sử dụng và khám phá tiếp nhé
 2. screenshot-2.png
 
 == Changelog ==
+
+= 1.0.10 =
+
+* Cập nhật câu đối 2 bên cho Tết 2026
 
 = 1.0.9 =
 
