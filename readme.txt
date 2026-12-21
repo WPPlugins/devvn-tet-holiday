@@ -2,9 +2,9 @@
 Contributors: levantoan
 Donate link: https://levantoan.com/donate/
 Tags: trang trí Tết, Tet holiday, hoa đào, hoa mai, câu đối
-Requires at least: 4.3
-Tested up to: 6.9
-Stable tag: 1.0.10
+Requires at least: 4.7
+Tested up to: 7.2
+Stable tag: 1.0.11
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0
 
@@ -29,6 +29,17 @@ Và còn nhiều option khác. Các bạn sử dụng và khám phá tiếp nhé
 2. screenshot-2.png
 
 == Changelog ==
+
+= 1.0.11 =
+
+* Sửa lỗi nghiêm trọng trên PHP 8 khi chọn câu đối "Tuỳ chỉnh" mà chưa có ảnh bên trái, hoặc ảnh đã bị xoá khỏi Thư viện: trước đây mọi trang ngoài site đều báo lỗi.
+* Sửa lỗi bật cùng plugin DevVN Snow thì hoa rơi và tuyết đứng yên.
+* Pháo hoa kiểu 1 tắt đúng sau 10 giây kể cả khi trang tải chậm, và không còn chạy ngầm sau khi tắt.
+* Pháo hoa kiểu 3 dừng hẳn khi hết thời gian bắn, không còn vẽ ngầm.
+* Âm thanh pháo hoa tắt theo đúng ô "Thời gian bắn pháo hoa".
+* Pháo hoa không còn ghi đè `window.onload` của theme hay plugin khác.
+* Sửa lỗi PHP 8 khi màu pháo hoa lưu sai kiểu dữ liệu.
+* Yêu cầu WordPress 4.7 trở lên, mức mà code đã cần từ trước. Đã thử với WordPress 7.2 và PHP 7.4, 8.1–8.4.
 
 = 1.0.10 =
 

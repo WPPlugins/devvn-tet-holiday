@@ -2,7 +2,7 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.10
+ * Version: 1.0.11
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
@@ -131,14 +131,14 @@ function devvn_tet_holiday() {
         $left_banner = absint( devvn_get_tet_holiday_options( 'left_banner' ) );
         $right_banner = absint( devvn_get_tet_holiday_options( 'right_banner' ) );
 
-        $left_url = esc_url_raw( wp_get_attachment_image_url( $left_banner, 'full' ) );
-        $right_url = esc_url_raw( wp_get_attachment_image_url( $right_banner, 'full' ) );
+        $left_url = $left_banner ? esc_url_raw( wp_get_attachment_image_url( $left_banner, 'full' ) ) : '';
+        $right_url = $right_banner ? esc_url_raw( wp_get_attachment_image_url( $right_banner, 'full' ) ) : '';
 
-        $left_width = wp_get_attachment_metadata( $left_banner );
-        $left_width = ( $left_width && ! is_wp_error( $left_width ) && is_array( $left_width ) && isset( $left_width['width'] ) ) ? absint( $left_width['width'] ) : '';
+        $left_width = $left_banner ? wp_get_attachment_metadata( $left_banner ) : false;
+        $left_width = ( $left_width && ! is_wp_error( $left_width ) && is_array( $left_width ) && isset( $left_width['width'] ) ) ? absint( $left_width['width'] ) : 0;
 
-        $right_width = wp_get_attachment_metadata( $right_banner );
-        $right_width = ( $right_width && ! is_wp_error( $right_width ) && is_array( $right_width ) && isset( $right_width['width'] ) ) ? absint( $right_width['width'] ) : '';
+        $right_width = $right_banner ? wp_get_attachment_metadata( $right_banner ) : false;
+        $right_width = ( $right_width && ! is_wp_error( $right_width ) && is_array( $right_width ) && isset( $right_width['width'] ) ) ? absint( $right_width['width'] ) : 0;
     }
     ?>
     <style>
@@ -223,10 +223,7 @@ function devvn_tet_holiday() {
     <?php endif; ?>
     <?php if ( 1 === $enable_firework ) : ?>
         <script type="text/javascript">
-            var boddie,bits=90,speed=<?php echo absint( devvn_get_tet_holiday_options( 'firework_speed' ) );?>,bangs=<?php echo absint( devvn_get_tet_holiday_options( 'firework_number' ) );?>,colours=new Array("#03f","#f03","#fff","#f7efa1","#0cf","#f93","#f0c","#fff"),bangheight=new Array,intensity=new Array,colour=new Array,Xpos=new Array,Ypos=new Array,dX=new Array,dY=new Array,stars=new Array,decay=new Array,swide=800,shigh=600;function write_fire(e){var t;for(stars[e+"r"]=createDiv("|",12),boddie.appendChild(stars[e+"r"]),t=bits*e;t<bits+bits*e;t++)stars[t]=createDiv("*",13),boddie.appendChild(stars[t])}function createDiv(e,t){var o=document.createElement("div");return o.style.font=t+"px monospace",o.style.position="absolute",o.style.backgroundColor="transparent",o.appendChild(document.createTextNode(e)),o}function launch(e){colour[e]=Math.floor(Math.random()*colours.length),Xpos[e+"r"]=.5*swide,Ypos[e+"r"]=shigh-5,bangheight[e]=Math.round((.5+Math.random())*shigh*.4),dX[e+"r"]=(Math.random()-.5)*swide/bangheight[e],1.25<dX[e+"r"]?stars[e+"r"].firstChild.nodeValue="/":dX[e+"r"]<-1.25?stars[e+"r"].firstChild.nodeValue="\\":stars[e+"r"].firstChild.nodeValue="|",stars[e+"r"].style.color=colours[colour[e]]}function bang(e){for(var t,o=0,n=bits*e;n<bits+bits*e;n++)(t=stars[n].style).left=Xpos[n]+"px",t.top=Ypos[n]+"px",decay[n]?decay[n]--:o++,15==decay[n]?t.fontSize="10px":7==decay[n]?t.fontSize="2px":1==decay[n]&&(t.visibility="hidden"),Xpos[n]+=dX[n],Ypos[n]+=dY[n]+=1.25/intensity[e];o!=bits&&setTimeout("bang("+e+")",speed)}function stepthrough(e){var t,o,n,i=Xpos[e+"r"],d=Ypos[e+"r"];if(Xpos[e+"r"]+=dX[e+"r"],Ypos[e+"r"]-=4,Ypos[e+"r"]<bangheight[e]){for(o=Math.floor(3*Math.random()*colours.length),intensity[e]=5+4*Math.random(),t=e*bits;t<bits+bits*e;t++)Xpos[t]=Xpos[e+"r"],Ypos[t]=Ypos[e+"r"],dY[t]=(Math.random()-.5)*intensity[e],dX[t]=(Math.random()-.5)*(intensity[e]-Math.abs(dY[t]))*1.25,decay[t]=25+Math.floor(25*Math.random()),n=stars[t],o<colours.length?n.style.color=colours[t%2?colour[e]:o]:o<2*colours.length?n.style.color=colours[colour[e]]:n.style.color=colours[t%colours.length],n.style.fontSize="20px",n.style.visibility="visible";bang(e),launch(e)}stars[e+"r"].style.left=i+"px",stars[e+"r"].style.top=d+"px"}function set_width(){var e=999999,t=999999;document.documentElement&&document.documentElement.clientWidth&&(0<document.documentElement.clientWidth&&(e=document.documentElement.clientWidth),0<document.documentElement.clientHeight&&(t=document.documentElement.clientHeight)),void 0!==self.innerWidth&&self.innerWidth&&(0<self.innerWidth&&self.innerWidth<e&&(e=self.innerWidth),0<self.innerHeight&&self.innerHeight<t&&(t=self.innerHeight)),document.body.clientWidth&&(0<document.body.clientWidth&&document.body.clientWidth<e&&(e=document.body.clientWidth),0<document.body.clientHeight&&document.body.clientHeight<t&&(t=document.body.clientHeight)),999999!=e&&999999!=t||(e=800,t=600),swide=e,shigh=t}window.onload=function(){var e;if(document.getElementById)for((boddie=document.createElement("div")).style.position="fixed",boddie.style.bottom="0px",boddie.style.top="0px",boddie.style.overflow="visible",boddie.classList.add("tet_firework"),boddie.style.width="0",boddie.style.height="0",boddie.style.backgroundColor="transparent",boddie.style.pointerEvents="none",document.body.appendChild(boddie),set_width(),e=0;e<bangs;e++)write_fire(e),launch(e),setInterval("stepthrough("+e+")",speed)},window.onresize=set_width;
-            setTimeout(function() {
-                document.body.removeChild(boddie);
-            }, 10000);
+            var boddie,bits=90,speed=<?php echo absint( devvn_get_tet_holiday_options( 'firework_speed' ) );?>,bangs=<?php echo absint( devvn_get_tet_holiday_options( 'firework_number' ) );?>,colours=new Array("#03f","#f03","#fff","#f7efa1","#0cf","#f93","#f0c","#fff"),bangheight=new Array,intensity=new Array,colour=new Array,Xpos=new Array,Ypos=new Array,dX=new Array,dY=new Array,stars=new Array,decay=new Array,swide=800,shigh=600;function write_fire(e){var t;for(stars[e+"r"]=createDiv("|",12),boddie.appendChild(stars[e+"r"]),t=bits*e;t<bits+bits*e;t++)stars[t]=createDiv("*",13),boddie.appendChild(stars[t])}function createDiv(e,t){var o=document.createElement("div");return o.style.font=t+"px monospace",o.style.position="absolute",o.style.backgroundColor="transparent",o.appendChild(document.createTextNode(e)),o}function launch(e){colour[e]=Math.floor(Math.random()*colours.length),Xpos[e+"r"]=.5*swide,Ypos[e+"r"]=shigh-5,bangheight[e]=Math.round((.5+Math.random())*shigh*.4),dX[e+"r"]=(Math.random()-.5)*swide/bangheight[e],1.25<dX[e+"r"]?stars[e+"r"].firstChild.nodeValue="/":dX[e+"r"]<-1.25?stars[e+"r"].firstChild.nodeValue="\\":stars[e+"r"].firstChild.nodeValue="|",stars[e+"r"].style.color=colours[colour[e]]}function bang(e){for(var t,o=0,n=bits*e;n<bits+bits*e;n++)(t=stars[n].style).left=Xpos[n]+"px",t.top=Ypos[n]+"px",decay[n]?decay[n]--:o++,15==decay[n]?t.fontSize="10px":7==decay[n]?t.fontSize="2px":1==decay[n]&&(t.visibility="hidden"),Xpos[n]+=dX[n],Ypos[n]+=dY[n]+=1.25/intensity[e];o!=bits&&setTimeout("bang("+e+")",speed)}function stepthrough(e){var t,o,n,i=Xpos[e+"r"],d=Ypos[e+"r"];if(Xpos[e+"r"]+=dX[e+"r"],Ypos[e+"r"]-=4,Ypos[e+"r"]<bangheight[e]){for(o=Math.floor(3*Math.random()*colours.length),intensity[e]=5+4*Math.random(),t=e*bits;t<bits+bits*e;t++)Xpos[t]=Xpos[e+"r"],Ypos[t]=Ypos[e+"r"],dY[t]=(Math.random()-.5)*intensity[e],dX[t]=(Math.random()-.5)*(intensity[e]-Math.abs(dY[t]))*1.25,decay[t]=25+Math.floor(25*Math.random()),n=stars[t],o<colours.length?n.style.color=colours[t%2?colour[e]:o]:o<2*colours.length?n.style.color=colours[colour[e]]:n.style.color=colours[t%colours.length],n.style.fontSize="20px",n.style.visibility="visible";bang(e),launch(e)}stars[e+"r"].style.left=i+"px",stars[e+"r"].style.top=d+"px"}function set_width(){var e=999999,t=999999;document.documentElement&&document.documentElement.clientWidth&&(0<document.documentElement.clientWidth&&(e=document.documentElement.clientWidth),0<document.documentElement.clientHeight&&(t=document.documentElement.clientHeight)),void 0!==self.innerWidth&&self.innerWidth&&(0<self.innerWidth&&self.innerWidth<e&&(e=self.innerWidth),0<self.innerHeight&&self.innerHeight<t&&(t=self.innerHeight)),document.body.clientWidth&&(0<document.body.clientWidth&&document.body.clientWidth<e&&(e=document.body.clientWidth),0<document.body.clientHeight&&document.body.clientHeight<t&&(t=document.body.clientHeight)),999999!=e&&999999!=t||(e=800,t=600),swide=e,shigh=t}var devvn_tet_fire_start=function(){var e,t=[];if(document.getElementById){for((boddie=document.createElement("div")).style.position="fixed",boddie.style.bottom="0px",boddie.style.top="0px",boddie.style.overflow="visible",boddie.classList.add("tet_firework"),boddie.style.width="0",boddie.style.height="0",boddie.style.backgroundColor="transparent",boddie.style.pointerEvents="none",document.body.appendChild(boddie),set_width(),e=0;e<bangs;e++)write_fire(e),launch(e),t.push(setInterval("stepthrough("+e+")",speed));setTimeout(function(){for(e=0;e<t.length;e++)clearInterval(t[e]);document.body.removeChild(boddie)},1e4)}};"complete"===document.readyState?devvn_tet_fire_start():window.addEventListener("load",devvn_tet_fire_start);window.addEventListener("resize",set_width);
         </script>
     <?php elseif ( 3 === $enable_firework ) : ?>
         <div class="firework"><canvas id="fire-work"></canvas></div>
@@ -317,6 +314,9 @@ function devvn_tet_holiday() {
                     }
                     function b() {
                         var n, i;
+                        if (fireworkDone) {
+                            return;
+                        }
                         for (requestAnimFrame(b),
                                  t.globalCompositeOperation = "destination-out",
                                  t.fillStyle = "rgba(0, 0, 0, 0.5)",
@@ -389,8 +389,9 @@ function devvn_tet_holiday() {
                         n.preventDefault();
                         s = !1
                     });
-                    window.onload = b
+                    document.readyState === "complete" ? b() : window.addEventListener("load", b)
                 }
+                var fireworkDone = false;
                 i = document.getElementById("fire-work");
                 fireworksPlugin(i);
                 let countdown = <?php echo absint( $firework_timer );?>;
@@ -398,6 +399,7 @@ function devvn_tet_holiday() {
                     if (countdown <= 0) {
                         clearInterval(intervalId);
                         jQuery("#fire-work").hide();
+                        fireworkDone = true;
                     }
                     countdown -= 1;
                 }, 1000);
@@ -425,11 +427,12 @@ function devvn_tet_holiday() {
                     jQuery('#playAudio').remove();
                 }
                 countdown_audio -= 1;
-            }, <?php echo absint( $firework_timer * 1000 );?>);
+            }, 1000);
         </script>
     <?php endif; ?>
     <?php if ( 'none' !== $enable_hoamaidao ) : ?>
     <script type="text/javascript">
+        (function () {
         var no = <?php echo absint( devvn_get_tet_holiday_options( 'number_tet_pc' ) );?>;
         if (matchMedia('only screen and (max-width: 767px)').matches) {
             no = <?php echo absint( devvn_get_tet_holiday_options( 'number_tet_mobile' ) );?>;
@@ -447,6 +450,7 @@ function devvn_tet_holiday() {
         let img_url = '<?php echo esc_js( esc_url( devvn_tet_holiday_imgs( $enable_hoamaidao, 'url' ) ) );?>';
         let imgW = <?php echo absint( devvn_tet_holiday_imgs( $enable_hoamaidao, 'w' ) );?>;
         var hidesnowtime = 0;
+        var snowtimer;
         var color_snow  = '#fff';
         var snowdistance = 'windowheight'; // windowheight or pageheight;
         var ie4up = (document.all) ? 1 : 0;
@@ -485,7 +489,7 @@ function devvn_tet_holiday() {
                 img_url = hoaArgs[hoaRandom][0];
                 imgW = hoaArgs[hoaRandom][1];
                 <?php endif; ?>
-                document.write('<div id="dot'+i+'" style="POSITION:fixed;Z-INDEX:'+(<?php echo absint( devvn_get_tet_holiday_options( 'zindex' ) );?>+i)+';VISIBILITY:visible;TOP:15px;LEFT:15px;pointer-events: none;width:'+imgW+'px"><span style="font-size:18px;color:'+color_snow+'"><img src="'+img_url+'" alt=""></span></div>');
+                document.write('<div id="devvn_tet_dot'+i+'" style="POSITION:fixed;Z-INDEX:'+(<?php echo absint( devvn_get_tet_holiday_options( 'zindex' ) );?>+i)+';VISIBILITY:visible;TOP:15px;LEFT:15px;pointer-events: none;width:'+imgW+'px"><span style="font-size:18px;color:'+color_snow+'"><img src="'+img_url+'" alt=""></span></div>');
             }
         }
 
@@ -501,23 +505,24 @@ function devvn_tet_holiday() {
                     sty[i] = 0.7 + Math.random()
                 }
                 dx[i] += stx[i];
-                document.getElementById('dot' + i).style.top = yp[i] + 'px';
-                document.getElementById('dot' + i).style.left = xp[i] + am[i] * Math.sin(dx[i]) + 'px'
+                document.getElementById('devvn_tet_dot' + i).style.top = yp[i] + 'px';
+                document.getElementById('devvn_tet_dot' + i).style.left = xp[i] + am[i] * Math.sin(dx[i]) + 'px'
             }
-            snowtimer = setTimeout('snowIE_NS6()', 10)
+            snowtimer = setTimeout(snowIE_NS6, 10)
         }
 
         function hidesnow() {
-            if (window.snowtimer) {
+            if (snowtimer) {
                 clearTimeout(snowtimer)
             }
-            for (i = 0; i < no; i++) document.getElementById('dot' + i).style.visibility = 'hidden'
+            for (i = 0; i < no; i++) document.getElementById('devvn_tet_dot' + i).style.visibility = 'hidden'
         }
 
         if (ie4up || ns6up) {
             snowIE_NS6();
-            if (hidesnowtime > 0) setTimeout('hidesnow()', hidesnowtime * 1000)
+            if (hidesnowtime > 0) setTimeout(hidesnow, hidesnowtime * 1000)
         }
+        })();
     </script>
     <?php endif; ?>
     <?php
@@ -582,7 +587,7 @@ function devvn_tet_holiday_sanitize_options( $input ) {
     }
 
     if ( isset( $input['firework_color'] ) ) {
-        $sanitized['firework_color'] = sanitize_hex_color( $input['firework_color'] );
+        $sanitized['firework_color'] = is_string( $input['firework_color'] ) ? sanitize_hex_color( $input['firework_color'] ) : null;
     }
 
     if ( isset( $input['enable_hoamaidao'] ) ) {
@@ -1156,7 +1161,7 @@ function devvn_tet_holiday_sanitize_options_on_load( $options ) {
     }
 
     if ( isset( $options['firework_color'] ) ) {
-        $sanitized['firework_color'] = sanitize_hex_color( $options['firework_color'] );
+        $sanitized['firework_color'] = is_string( $options['firework_color'] ) ? sanitize_hex_color( $options['firework_color'] ) : null;
     }
 
     if ( isset( $options['enable_hoamaidao'] ) ) {
