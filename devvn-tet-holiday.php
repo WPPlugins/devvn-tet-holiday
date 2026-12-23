@@ -2,7 +2,7 @@
 /*
  * Plugin Name: DevVN - Trang trí Tết Việt Nam
  * Plugin URI: https://levantoan.com/san-pham/
- * Version: 1.0.11
+ * Version: 1.0.12
  * Description: Trang trí Tết Việt Nam bằng câu đối, hoa đào, hoa mai, pháo hoa và các hỉnh ảnh tượng trưng cho ngày Tết truyền thống của Việt Nam
  * Author: Lê Văn Toản
  * Author URI: https://levantoan.com
@@ -65,6 +65,12 @@ function devvn_tet_holiday_imgs( $img = 'style_5', $value = '' ) {
         'style_7' => array(
             'left' => DEVVN_TET_HOLIDAY_URL . 'images/left-ngo.png',
             'right' => DEVVN_TET_HOLIDAY_URL . 'images/right-ngo.png',
+            'left_w' => 148,
+            'right_w' => 148,
+        ),
+        'style_8' => array(
+            'left' => DEVVN_TET_HOLIDAY_URL . 'images/left-mui.png',
+            'right' => DEVVN_TET_HOLIDAY_URL . 'images/right-mui.png',
             'left_w' => 148,
             'right_w' => 148,
         ),
@@ -553,7 +559,7 @@ function devvn_tet_holiday_sanitize_options( $input ) {
     $sanitized = array();
 
     if ( isset( $input['style'] ) ) {
-        $allowed_styles = array( 'hidden', 'style_1', 'style_2', 'style_3', 'style_4', 'style_5', 'style_6', 'style_7', 'custom' );
+        $allowed_styles = array( 'hidden', 'style_1', 'style_2', 'style_3', 'style_4', 'style_5', 'style_6', 'style_7', 'style_8', 'custom' );
         $sanitized['style'] = in_array( $input['style'], $allowed_styles, true ) ? $input['style'] : 'style_1';
     }
 
@@ -812,6 +818,10 @@ function devvn_tet_holiday_settings_page() {
                             <label>
                                 <input type="radio" name="tet_options[style]" value="style_7" <?php checked( 'style_7', $style, true ); ?>>
                                 <img src="<?php echo esc_url( DEVVN_TET_HOLIDAY_URL . 'images/style-ngo.jpg' );?>" alt="">
+                            </label>
+                            <label>
+                                <input type="radio" name="tet_options[style]" value="style_8" <?php checked( 'style_8', $style, true ); ?>>
+                                <img src="<?php echo esc_url( DEVVN_TET_HOLIDAY_URL . 'images/style-mui.jpg' );?>" alt="">
                             </label>
                             <label>
                                 <input type="radio" name="tet_options[style]" value="custom" <?php checked( 'custom', $style, true ); ?>>
@@ -1089,7 +1099,7 @@ function devvn_get_tet_holiday_options( $name = '' ) {
     $raw_options = get_option( 'tet_options', array() );
     $defaults = array(
         'zindex' => 99,
-        'style' => 'style_7',
+        'style' => 'style_8',
         'left_banner' => '',
         'right_banner' => '',
         'container_width' => 1140,
@@ -1127,7 +1137,7 @@ function devvn_tet_holiday_sanitize_options_on_load( $options ) {
     $sanitized = array();
 
     if ( isset( $options['style'] ) ) {
-        $allowed_styles = array( 'hidden', 'style_1', 'style_2', 'style_3', 'style_4', 'style_5', 'style_6', 'style_7', 'custom' );
+        $allowed_styles = array( 'hidden', 'style_1', 'style_2', 'style_3', 'style_4', 'style_5', 'style_6', 'style_7', 'style_8', 'custom' );
         $sanitized['style'] = in_array( $options['style'], $allowed_styles, true ) ? sanitize_text_field( $options['style'] ) : 'style_1';
     }
 
